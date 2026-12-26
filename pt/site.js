@@ -14,31 +14,17 @@ document.addEventListener('click', (e) => { clicado = e.target.closest?.('main a
 addEventListener('pageswap', (e) => { if (e.viewTransition) capa(e.activation?.entry?.url ?? '', clicado); });
 addEventListener('pageshow', (e) => { if (e.persisted) { clicado = null; $$('[data-capa], .projeto-topo img, .projeto-nome').forEach((i) => { i.style.viewTransitionName = ''; }); } });
 
-/* Filtros: portfólio por frente (?area=), blog por assunto */
+/* Filtros: portfólio por frente (?area=) */
 function filtros() {
   const grupo = $('.filtro'); if (!grupo) return;
-  const botoes = $$('button', grupo), itens = $$('main [data-area], main [data-tag]'), porArea = !!$('main [data-area]');
+  const botoes = $$('button', grupo), itens = $$('main [data-area]');
   const aplica = (v) => {
     botoes.forEach((b) => b.setAttribute('aria-pressed', b.dataset.filtro === v));
-    itens.forEach((i) => { i.hidden = !!v && (i.dataset.area ?? i.dataset.tag) !== v; });
-    minutos();
+    itens.forEach((i) => { i.hidden = !!v && i.dataset.area !== v; });
   };
   const pedida = consulta().get('area');
-  if (porArea && botoes.some((b) => b.dataset.filtro === pedida)) aplica(pedida);
-  botoes.forEach((b) => b.addEventListener('click', () => { aplica(b.dataset.filtro); if (porArea) consertar(b.dataset.filtro ? `area=${b.dataset.filtro}` : ''); }));
-}
-
-/* Blog: quantos textos da lista cabem no tempo de quem lê, na ordem em que aparecem */
-function minutos() {
-  const r = $('#minutos'); if (!r) return;
-  const tag = $('.filtro [aria-pressed="true"]')?.dataset.filtro ?? '', todos = $$('.linhas [data-min]').filter((li) => !tag || li.dataset.tag === tag);
-  let soma = 0, n = 0;
-  todos.forEach((li) => { const m = +li.dataset.min, cabe = soma + m <= +r.value; li.hidden = !cabe; if (cabe) { soma += m; n += 1; } });
-  $('.minutos output').textContent = `${r.value} min`; r.setAttribute('aria-valuetext', `${r.value} minutos`);
-  r.style.setProperty('--cheio', `${(r.value - r.min) / (r.max - r.min) * 100}%`);
-  const t = n === 1 ? '1 texto' : `${n} textos`;
-  $('.minutos [role=status]').textContent = !todos.length ? 'Só o texto em destaque trata deste assunto.' : !n ? `O texto mais curto deste assunto tem ${Math.min(...todos.map((li) => +li.dataset.min))} min.` : n === todos.length ? (n === 1 ? 'Cabe o único texto da lista.' : `Cabem os ${t} da lista.`) : `${n === 1 ? 'Cabe' : 'Cabem'} ${t}, ${soma} min de leitura.`;
-  r.oninput = minutos;
+  if (botoes.some((b) => b.dataset.filtro === pedida)) aplica(pedida);
+  botoes.forEach((b) => b.addEventListener('click', () => { aplica(b.dataset.filtro); consertar(b.dataset.filtro ? `area=${b.dataset.filtro}` : ''); }));
 }
 
 /* Currículo: o link da home para um cargo (?cargo=) rola até ele, abre e marca */
@@ -102,4 +88,4 @@ function progresso() {
   removeEventListener('scroll', progresso.mede); progresso.mede = mede; addEventListener('scroll', mede, { passive: true }); mede();
 }
 
-function iniciar() { filtros(); minutos(); curriculo(); televisao(); carreiras(); baralho(); projeto(); progresso(); }
+function iniciar() { filtros(); revista(); curriculo(); televisao(); carreiras(); baralho(); projeto(); progresso(); }

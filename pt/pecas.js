@@ -68,7 +68,7 @@ const jaViu = (nome) => { try { const v = !!sessionStorage.getItem(nome); sessio
 /* Passa sozinho de tempos em tempos. Espera enquanto o ponteiro, o foco ou uma carreira aberta pedem calma; para de vez quando alguém assume */
 function rodizio(palco, passa, cada, aoMudar) {
   const botao = $('[data-pausa]', palco), zona = $('.cenario', palco); let ligado = true, preso = false, porTab = false, proxima = performance.now() + cada * .7;
-  const mostra = () => { botao.textContent = ligado ? 'Pausar TV' : 'Retomar TV'; };
+  const mostra = () => { botao.textContent = ligado ? FALA.pausar : FALA.retomar; };
   /* Quem chega à tela com Tab lê o canal com calma; o foco devolvido ao fechar uma carreira não segura a troca */
   zona.addEventListener('keyup', (e) => { if (e.key === 'Tab') porTab = !!e.target.closest('.tela'); }); zona.addEventListener('focusout', () => { porTab = false; });
   /* Só o botão desliga a troca. Mexer na TV ou abrir uma carreira apenas adia a próxima. Com animações reduzidas ela continua, em corte seco */

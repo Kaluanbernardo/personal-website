@@ -11,8 +11,7 @@ function revista() {
   const visiveis = (p) => estreita.matches ? [p] : [p - 1, p].filter((i) => i >= 0 && i < n);
   const lugar = (p) => p === 0 ? 'capa' : !estreita.matches && p === n ? 'fim' : 'meio';
   const [volta, segue] = $$('.folhear [data-vira]');
-  // "28 e 24 de abril": as datas dos textos à vista
-  const dias = (v) => { const d = v.map((i) => pags[i].dataset.dia), [a, b] = d.map((x) => x.split(' de ')); return b && a[1] === b[1] ? `${a[0]} e ${d[1]}` : d.join(' e '); };
+  const dias = (v) => FALA.dias(v.map((i) => pags[i].dataset.dia));
 
   function arruma(p, anuncia = true) {
     const v = visiveis(p), sob = p === 0 ? (estreita.matches ? 1 : 2) : -1; // sob a capa, a página que aparece quando ela levanta
@@ -76,10 +75,10 @@ function revista() {
     tempo.min = Math.min(...doTema.map((li) => +li.dataset.min)); // o mínimo é o texto mais curto do tema: sempre cabe um
     itens.forEach((li) => {
       const m = +li.dataset.min, cabe = doTema.includes(li) && soma + m <= +tempo.value; if (cabe) { soma += m; q += 1; }
-      li.classList.toggle('riscado', !cabe); $('a', li).toggleAttribute('aria-description', false); if (!cabe) $('a', li).setAttribute('aria-description', 'fora da escolha');
+      li.classList.toggle('riscado', !cabe); $('a', li).toggleAttribute('aria-description', false); if (!cabe) $('a', li).setAttribute('aria-description', FALA.fora);
     });
-    $('.escolha output').textContent = `${tempo.value} min`; tempo.setAttribute('aria-valuetext', `${tempo.value} minutos`); tempo.style.setProperty('--cheio', `${(tempo.value - tempo.min) / (tempo.max - tempo.min) * 100}%`);
-    $('.cabem').textContent = `${q === 1 ? '1 texto' : `${q} textos`}, ${soma} min de leitura`;
+    $('.escolha output').textContent = `${tempo.value} min`; tempo.setAttribute('aria-valuetext', FALA.minutos(tempo.value)); tempo.style.setProperty('--cheio', `${(tempo.value - tempo.min) / (tempo.max - tempo.min) * 100}%`);
+    $('.cabem').textContent = FALA.cabem(q, soma);
   }
   chaves.forEach((b) => b.addEventListener('click', () => { const t = b.dataset.tema, l = marcados(); marca(!t ? [] : l.includes(t) ? l.filter((x) => x !== t) : [...l, t]); risca(); guarda(); }));
   tempo.addEventListener('input', risca); tempo.addEventListener('change', guarda);

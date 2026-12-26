@@ -31,7 +31,7 @@ function televisao() {
     canais.forEach((c, i) => c.toggleAttribute('inert', i !== n)); palavras.forEach((a) => a.classList.toggle('no-canal', a.dataset.ir === canais[n].dataset.peca));
     palco.style.setProperty('--estudio', getComputedStyle(canais[n]).getPropertyValue('--tinta'));
     if (tv) tv.sintoniza(n, volta, vivo); else parada();
-    if (porGente) fala.textContent = `Canal ${DIAL[n]}: ${canais[n].dataset.nome}`;
+    if (porGente) fala.textContent = FALA.canal(DIAL[n], canais[n].dataset.nome);
   };
   const auto = rodizio(palco, () => sintoniza(atual + 1), 2800, (sim) => { vivo = sim && !calmo.matches; tv?.vive(vivo); });
   seletor.addEventListener('click', () => { auto.adia(); sintoniza(atual + 1, true); });

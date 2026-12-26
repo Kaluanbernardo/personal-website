@@ -13,13 +13,6 @@ export default defineConfig({
     '/academico': '/publicacoes',
     '/en/academico': '/en/publicacoes',
   },
-  i18n: {
-    defaultLocale: 'pt',
-    locales: ['pt', 'en'],
-    routing: {
-      prefixDefaultLocale: false,
-    },
-  },
   integrations: [
     markdoc(),
     ...(isDev ? [react(), keystatic()] : []),

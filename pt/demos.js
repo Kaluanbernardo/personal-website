@@ -1,8 +1,4 @@
-/* ---------- Demonstrações: regras simples e dados inventados, sem modelo de IA ---------- */
-const escapa = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-const opcoes = (lista, sel = -1) => `<div class="opcoes">${lista.map((t, i) => `<button type="button" data-n="${i}" aria-pressed="${i === sel}">${t}</button>`).join('')}</div>`;
-const ligar = (el, sel, ao) => $$(sel, el).forEach((b) => b.addEventListener('click', () => { ao(+b.dataset.n); }));
-const refoco = (el, n) => $$('[data-n]', el)[n]?.focus();
+/* ---------- Demonstrações: regras simples e dados inventados, sem modelo de IA ---------- (em inglês: demos.en.js) */
 const demos = [
   { ajuda: 'Escolha um ato do diário oficial para ver a pauta que o agente sugere.', roda(el) {
     const atos = [

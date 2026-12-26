@@ -32,7 +32,7 @@ function curriculo() {
   const caixa = $('.varais'); if (!caixa) return;
   const botoes = $$('.virar', caixa), linha = $('.vira-tudo'), todos = $('button', linha), virado = (b) => b.getAttribute('aria-expanded') === 'true';
   const vira = (b, on) => { b.setAttribute('aria-expanded', on); $('.frente-c', b.parentNode).setAttribute('aria-hidden', on); $('.verso-c', b.parentNode).setAttribute('aria-hidden', !on); };
-  const conta = () => { const on = botoes.every(virado); todos.setAttribute('aria-pressed', on); todos.textContent = on ? 'Desvirar todos' : 'Virar todos'; };
+  const conta = () => { const on = botoes.every(virado); todos.setAttribute('aria-pressed', on); todos.textContent = on ? FALA.desvirar : FALA.virar; };
   caixa.classList.add('viram'); linha.hidden = false;
   botoes.forEach((b) => { b.hidden = false; vira(b, false); b.addEventListener('click', () => { vira(b, !virado(b)); conta(); }); });
   todos.addEventListener('click', () => { const on = !botoes.every(virado); botoes.forEach((b) => vira(b, on)); conta(); });
@@ -74,6 +74,12 @@ function baralho() {
     c.addEventListener('click', (e) => { if (arrastou) { e.preventDefault(); e.stopPropagation(); arrastou = false; } });
   });
 }
+
+/* Peças comuns às demonstrações dos dois idiomas */
+const escapa = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const opcoes = (lista, sel = -1) => `<div class="opcoes">${lista.map((t, i) => `<button type="button" data-n="${i}" aria-pressed="${i === sel}">${t}</button>`).join('')}</div>`;
+const ligar = (el, sel, ao) => $$(sel, el).forEach((b) => b.addEventListener('click', () => { ao(+b.dataset.n); }));
+const refoco = (el, n) => $$('[data-n]', el)[n]?.focus();
 
 /* Projeto: demonstração e abas */
 function projeto() {

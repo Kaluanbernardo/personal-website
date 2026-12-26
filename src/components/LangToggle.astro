@@ -9,7 +9,12 @@ interface Props {
 const { lang, pathname } = Astro.props;
 
 const normalized = stripBase(pathname);
-const ptHref = link(ui.en.altLang.href(normalized));
+// os textos em inglês têm outro slug em português
+const parPt: Record<string, string> = {
+  '2026-04-28-three-modes-en': '2026-04-28-tres-modos',
+  '2026-04-20-research-in-product-en': '2026-04-20-pesquisa-no-produto',
+};
+const ptHref = link(ui.en.altLang.href(normalized).replace(/[^/]+-en(?=\/?$)/, (s) => parPt[s] ?? s));
 const enHref = link(ui.pt.altLang.href(normalized));
 ---
 

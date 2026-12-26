@@ -1,6 +1,6 @@
 /* Blog: revista de textos. Cada página é um contêiner; as medidas de dentro usam cqw */
 [data-secao="blog"][data-chao="noite"] { --mesa: var(--noite); }
-.banca { grid-template-columns: minmax(0, 1fr); --alto: max(440px, min(100svh - var(--topo) - 140px, (100vw - 2 * var(--margem)) / 1.46)); --larga: calc(var(--alto) * .73); display: grid; align-content: center; gap: 20px; min-height: calc(100svh - var(--topo) - var(--barra)); padding: 20px var(--margem); overflow: clip; }
+.banca { grid-template-columns: minmax(0, 1fr); --util: calc(50vw - var(--margem)); --alto: max(440px, min(100svh - var(--topo) - 92px, var(--util) * 1.4)); --larga: min(var(--util), var(--alto) * .92); display: grid; align-content: center; gap: 14px; min-height: calc(100svh - var(--topo) - var(--barra)); padding: 14px var(--margem); overflow: clip; }
 .revista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
 .pagina { --fundo: var(--tinta); --cor: var(--sobre); --cor-2: var(--sobre); container-type: inline-size; position: relative; min-height: 560px; overflow: hidden; background: var(--tinta); color: var(--sobre); }
 .pagina::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: url(fotos/graos.webp) 0 0 / 420px; opacity: .5; }
@@ -39,7 +39,7 @@
 .leia-me ol { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; min-height: 0; }
 .leia-me li { position: relative; }
 .leia-me a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 14px; min-height: 44px; text-decoration: none; }
-.leia-me b { font-size: clamp(1rem, 4.3cqw, 1.5rem); line-height: 1.15; font-weight: 800; }
+.leia-me b { font-size: clamp(1rem, 3.7cqw, 1.5rem); line-height: 1.15; font-weight: 800; }
 .leia-me a > span { font-size: 1rem; line-height: 1.3; }
 .leia-me time { grid-area: 1 / 2 / 3 / 3; font: 400 clamp(1.125rem, 5.2cqw, 1.75rem)/1 Bungee, sans-serif; text-transform: uppercase; }
 .leia-me a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
@@ -49,6 +49,7 @@
 .leia-me .cabem { display: flex; align-items: center; flex: none; min-height: 60px; padding-left: 60px; font-weight: 700; }
 @container (max-height: 540px) { .leia-me a > span { display: none; } .leia-me b { grid-row: 1 / 3; } }
 @container (max-height: 480px) { .leia-me a { min-height: 38px; } .leia-me .cabem { min-height: 50px; } .pagina.leia-me:nth-child(n) .canto { width: 58px; height: 58px; } }
+@container (min-width: 760px) { .leia-me h2 { font-size: 4rem; } .leia-me b { font-size: 1.875rem; } .leia-me a > span { font-size: 1.1875rem; } .tenho label { font-size: 1.5rem; } }
 @container (max-width: 300px) { .leia-me h2 { font-size: 1.375rem; } .leia-me b { font-size: .9375rem; } .temas button { font-size: .8125rem; } .tenho { gap: 8px; } }
 
 /* Peças de papel */
@@ -88,9 +89,9 @@
 .post > p.dymo, .post h2, .post .olho, .post .comeco { position: relative; z-index: 2; }
 .post .dymo { font-size: clamp(.8125rem, 4.2cqw, 1rem); }
 .post time { position: absolute; z-index: 2; right: clamp(20px, 2.6vw, 38px); background: var(--papel); color: var(--grafite); }
-.post h2 { font-size: clamp(1.625rem, 10.4cqw, 4.25rem); line-height: 1.02; text-wrap: balance; }
-.post .olho { max-width: 24em; font-size: clamp(1.1875rem, 5.2cqw, 1.875rem); line-height: 1.25; font-weight: 700; }
-.post .comeco { max-width: 30em; font-size: clamp(1rem, 3.9cqw, 1.3125rem); line-height: 1.4; }
+.post h2 { font-size: clamp(1.625rem, 10.4cqw, 5.5rem); line-height: 1.02; text-wrap: balance; }
+.post .olho { max-width: 24em; font-size: clamp(1.1875rem, 5.2cqw, 2.375rem); line-height: 1.25; font-weight: 700; }
+.post .comeco { max-width: 30em; font-size: clamp(1rem, 3.9cqw, 1.625rem); line-height: 1.4; }
 .pe { display: flex; align-items: center; gap: 16px; width: 100%; margin-top: auto; padding-right: 60px; }
 .pagina:nth-child(even) .pe { flex-direction: row-reverse; justify-content: space-between; padding: 0 0 0 64px; }
 .ler { gap: .5em; min-height: 56px; font-size: 1.1875rem; } .ler::after { z-index: 3; }

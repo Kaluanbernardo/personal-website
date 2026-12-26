@@ -14,7 +14,7 @@
     $$('[data-href]', main).forEach((i) => { i.setAttribute('href', IMG[i.dataset.href]); });
     for (const k of ['secao', 'glifo', 'chao']) html.dataset[k] = t.dataset[k];
     html.style.cssText = t.dataset.estilo; document.title = t.dataset.titulo;
-    const s = t.dataset.secao === 'publicacoes' ? 'curriculo' : t.dataset.secao;
+    const s = { publicacoes: 'curriculo', inicio: 'sobre' }[t.dataset.secao] ?? t.dataset.secao;
     $$('.menu a').forEach((a) => a.toggleAttribute('aria-current', false) || (a.dataset.secao === s && a.setAttribute('aria-current', 'page')));
     iniciar(); scrollTo({ top: y, behavior: 'instant' });
   }

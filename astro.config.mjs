@@ -12,6 +12,8 @@ export default defineConfig({
   redirects: {
     '/academico': '/publicacoes',
     '/en/academico': '/en/publicacoes',
+    '/sobre': '/#sobre',
+    '/en/sobre': '/en/#sobre',
   },
   integrations: [
     markdoc(),

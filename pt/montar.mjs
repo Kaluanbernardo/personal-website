@@ -18,7 +18,7 @@ const SECOES = {
   publicacoes: ['Publicações', 'diamond', 'lima'], blog: ['Blog', 'square', 'cobalto'], sobre: ['Sobre', 'circle', 'menta'], contato: ['Fale comigo', 'spark', 'rosa'],
 };
 for (const s of Object.values(SECOES)) s[0] = L(s[0]);
-const MENU = ['portfolio', 'curriculo', 'blog', 'sobre', 'contato'];
+const MENU = ['sobre', 'portfolio', 'curriculo', 'blog', 'contato']; // Sobre é a própria home
 const FRENTES = { prod: ['Produto', 'triangle', 'menta'], cont: ['Conteúdo', 'square', 'sol'], pesq: ['Pesquisa', 'diamond', 'lima'] };
 for (const f of Object.values(FRENTES)) f[0] = L(f[0]);
 const GLIFOS = {
@@ -92,7 +92,7 @@ const CANAIS = [['', 'Kaluan', 'papel', 'kaluan', L('Product manager, jornalista
 const cartazTv = (c) => `tv-${c[3]}${EN && c[0] ? '-en' : ''}`; // o cartaz traz o nome do canal escrito
 const palco = `<canvas class="tv-viva" aria-hidden="true"></canvas>
   <div class="cenario sala"><img class="tv-parada" src="fotos/tv-kaluan.webp" alt="" width="1280" height="1216" data-canais="${CANAIS.map(cartazTv).join(' ')}">
-    <div class="tela">${CANAIS.map(([k, nome, cor, img, sub], i) => `<a class="canal${k ? ' peca' : ''}" ${k ? `href="#frente-${k}" data-peca="${k}"` : 'href="sobre.html"'} ${i ? 'inert' : ''} data-imagem="canal-${img}" data-nome="${nome}" style="${tinta(cor)}" aria-label="${k ? `${nome}: ${sub}` : L('Kaluan Bernardo: conheça a minha história')}"></a>`).join('')}</div>
+    <div class="tela">${CANAIS.map(([k, nome, cor, img, sub], i) => `<a class="canal${k ? ' peca' : ''}" ${k ? `href="#frente-${k}" data-peca="${k}"` : 'href="#sobre"'} ${i ? 'inert' : ''} data-imagem="canal-${img}" data-nome="${nome}" style="${tinta(cor)}" aria-label="${k ? `${nome}: ${sub}` : L('Kaluan Bernardo: conheça a minha história')}"></a>`).join('')}</div>
     <button type="button" class="seletor" aria-label="${L('Girar o seletor: próximo canal')}"></button></div>
   <div class="controle"><p class="ajustes"><button type="button" data-pausa>${L('Pausar TV')}</button></p><p class="no-ar" aria-live="polite"></p></div>`;
 const trocas = `<div class="trocas" role="group" aria-label="${L('Trocar de carreira')}">${ORDEM.map((k) => `<button type="button" data-troca="${k}" aria-pressed="false">${glifo(FRENTES[k][1])}<span>${FRENTES[k][0]}</span></button>`).join('')}</div>`;
@@ -109,6 +109,14 @@ const frente = (k) => {
   </div>
 </article>`;
 };
+const seta = '<svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
+/* O Sobre fica na home, logo abaixo da TV; a faixa com o título já aparece na primeira tela */
+const cracha = `<div class="pendura"><div class="cordao" aria-hidden="true"></div><div class="cracha"><p class="acesso">${L('Acesso total, 2026')}</p><div class="cracha-meio"><img src="fotos/kaluan.webp" alt="${L('Retrato de Kaluan Bernardo')}" width="500" height="500"><div><p class="cracha-nome">Kaluan Bernardo</p><p>São Paulo</p><ul>${Object.values(FRENTES).map(([n, , c]) => `<li style="${tinta(c)}">${n}</li>`).join('')}</ul></div></div>
+<dl><div><dt>2012</dt><dd>${L('primeira redação')}</dd></div><div><dt>12+</dt><dd>${L('produtos digitais')}</dd></div><div><dt>1M+</dt><dd>${L('usuários')}</dd></div></dl><p class="cracha-pe"><span class="barras" aria-hidden="true"></span>KB-2012-2026</p></div></div>`;
+const sobre = `<section class="faixa-sobre" id="sobre" tabindex="-1" aria-labelledby="t-sobre" style="${tinta(SECOES.sobre[2])}"><h2 id="t-sobre"><a href="#sobre">${L('Sobre mim')}${seta}</a></h2>
+<div class="corpo sobre"><div class="bio"><p class="capitular">${L('Trabalho na interseção entre jornalismo, conteúdo, educação, produto e estratégia. Embora pareçam muitas frentes para atuar, todas elas conversam entre si o tempo todo.')}</p><p>${L('Pode chamar de interdisciplinaridade, mas eu chamo de curiosidade mesmo. Aqui, tento mostrar como esses interesses se cruzam.')}</p>
+<p class="acoes"><a class="botao" href="curriculo.html">${L('Ver currículo')}</a><a class="botao claro" href="contato.html">${L('Fale comigo')}</a></p>
+<div class="caixas"><div><h2>${L('Atualmente')}</h2><ul><li>${L('doutorado: videogames e América&nbsp;Latina')}</li><li>${L('produto: discovery em ed-tech')}</li><li>${L('leituras: 4 livros simultâneos')}</li><li>${L('aceitando freelas (mas seletivo)')}</li></ul></div><div><h2>${L('Não faço')}</h2><ul><li>${L('thread no twitter sobre produto')}</li><li>${L('palestras motivacionais')}</li><li>${L('mentoria a R$ 0,00')}</li><li>${L('NFT, onlyfans, cripto')}</li></ul></div></div></div>${cracha}</div></section>`;
 const inicio = `<section class="abertura">
   <div class="abertura-texto">
     <h1>Kaluan <span class="linha">Bernardo</span></h1>
@@ -116,12 +124,13 @@ const inicio = `<section class="abertura">
   </div>
   ${palco}
   ${ORDEM.map(frente).join('')}
-</section>`;
+</section>
+${sobre}`;
 
 /* ---------- Portfólio ---------- */
 const mesa = `<div class="mesa">
   <div class="baralho">${[...casos].reverse().map((c, i) => `<a class="carta" data-n="${i}" href="projeto-${c.id}.html" draggable="false" style="${tinta(c.cor)}">${foto(`${c.foto}-v`, c.alt, 'draggable="false"')}<span class="etiqueta">${c.nome}</span></a>`).join('')}</div>
-  <button type="button" class="botao passar">${L('Passar projeto')}</button>
+  <div class="passar"><button type="button" class="botao" data-passa="-1" aria-label="${L('Projeto anterior')}">${seta}</button><p role="status"></p><button type="button" class="botao" data-passa="1" aria-label="${L('Próximo projeto')}">${seta}</button></div>
 </div>`;
 const portfolio = `${cabeca('portfolio', L('Portfólio'), L('Projetos de inteligência artificial com demonstração para usar. Todos são exemplos fictícios.')).replace('class="cabeca"', 'class="cabeca com-mesa"').replace('</header>', `${mesa}</header>`)}
 <section class="corpo">${filtro(L('Filtrar projetos por frente'), porFrente)}<ul class="cartazes">${casos.map(cartaz).join('')}</ul></section>`;
@@ -138,8 +147,7 @@ const projeto = (c, i) => {
 /* ---------- Currículo e publicações ---------- */
 const duas = (qual) => `<nav class="duas" aria-label="${L('Currículo')}">${[['curriculo', L('Trajetória')], ['publicacoes', L('Publicações')]].map(([r, n]) => `<a href="${r}.html" ${r === qual ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
 const curriculo = `${cabeca('curriculo', L('Currículo'), L('Catorze cargos desde 2012, entre produto, redações e sala de aula, mais mestrado e doutorado.'), `<div class="acoes">${duas('curriculo')}<a class="botao" href="${PDF}">${L('Baixar PDF')}</a><a class="botao claro" href="${LINKEDIN}">${L('Abrir LinkedIn')}</a></div>`)}
-<section class="corpo percurso"><div class="vira-tudo" hidden><p><b>${L('Vire os crachás')}</b>${L('Toque ou clique em qualquer um: os detalhes estão no verso.')}</p><button type="button" class="botao" aria-pressed="false">${L('Virar todos')}</button></div>
-<div class="varais">${varais}</div>
+<section class="corpo percurso"><div class="varais">${varais}</div>
 <h2>${L('Graduação')}</h2><ul class="formacao">${estudos}</ul></section>`;
 const anos = [...new Set(pubs.map((p) => p.ano))];
 const publicacoes = `${cabeca('publicacoes', L('Publicações'), L('Artigos, capítulos, reportagens e palestras. Títulos, veículos e eventos são fictícios.'), duas('publicacoes'))}
@@ -150,7 +158,6 @@ const COR = { // cor da página de cada texto
   'texto-tres-modos': 'sol', 'texto-avaliar-ia': 'menta', 'texto-pesquisa-no-produto': 'tomate',
   'texto-ias-com-memoria': 'lima', 'texto-economia-da-atencao': 'cobalto', 'texto-metodologias-de-descoberta': 'rosa',
 };
-const seta = '<svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
 /* Capa: um globo de linguagem. Cada barra é uma palavra dos textos do blog, na ordem em que aparece e com o comprimento dela; os assuntos do blog acendem */
 const globo = (() => {
   const palavras = textos.flatMap((t) => [t.titulo, ...t.corpo].join(' ').split(/\s+/)), rad = Math.PI / 180;
@@ -192,26 +199,21 @@ const blog = `<section class="banca" aria-label="${L('Revista do blog')}" aria-r
 <div class="folhear"><button type="button" class="botao" data-vira="-1">${seta}${L('Anterior')}</button><p role="status"></p><button type="button" class="botao" data-vira="1">${L('Próxima')}${seta}</button></div></section>`;
 const texto = (t, i) => { const p = textos[(i + 1) % textos.length]; return `<article class="artigo"><p class="tag">${t.tag}</p><h1>${t.titulo}</h1><p class="linha">${t.data}, ${t.min} ${L('de leitura. Texto de exemplo.')}</p>${t.corpo.map((x, k) => `<p${k === 0 ? ' class="olho"' : k === 1 ? ' class="capitular"' : ''}>${x}</p>`).join('')}<p class="acoes"><a class="botao" href="${p.id}.html">${L('Próximo:')} ${p.titulo}</a><a class="botao claro" href="blog.html?texto=${t.id}">${L('Voltar à revista')}</a></p></article>`; };
 
-/* ---------- Sobre e contato ---------- */
-const cracha = `<div class="pendura"><div class="cordao" aria-hidden="true"></div><div class="cracha"><p class="acesso">${L('Acesso total, 2026')}</p><div class="cracha-meio"><img src="fotos/kaluan.webp" alt="${L('Retrato de Kaluan Bernardo')}" width="500" height="500"><div><p class="cracha-nome">Kaluan Bernardo</p><p>São Paulo</p><ul>${Object.values(FRENTES).map(([n, , c]) => `<li style="${tinta(c)}">${n}</li>`).join('')}</ul></div></div>
-<dl><div><dt>2012</dt><dd>${L('primeira redação')}</dd></div><div><dt>12+</dt><dd>${L('produtos digitais')}</dd></div><div><dt>1M+</dt><dd>${L('usuários')}</dd></div></dl><p class="cracha-pe"><span class="barras" aria-hidden="true"></span>KB-2012-2026</p></div></div>`;
-const sobre = `${cabeca('sobre', L('Sobre mim'), '')}
-<section class="corpo sobre"><div class="bio"><p class="capitular">${L('Trabalho na interseção entre jornalismo, conteúdo, educação, produto e estratégia. Embora pareçam muitas frentes para atuar, todas elas conversam entre si o tempo todo.')}</p><p>${L('Pode chamar de interdisciplinaridade, mas eu chamo de curiosidade mesmo. Aqui, tento mostrar como esses interesses se cruzam.')}</p>
-<p class="acoes"><a class="botao" href="curriculo.html">${L('Ver currículo')}</a><a class="botao claro" href="contato.html">${L('Fale comigo')}</a></p>
-<div class="caixas"><div><h2>${L('Atualmente')}</h2><ul><li>${L('doutorado: videogames e América&nbsp;Latina')}</li><li>${L('produto: discovery em ed-tech')}</li><li>${L('leituras: 4 livros simultâneos')}</li><li>${L('aceitando freelas (mas seletivo)')}</li></ul></div><div><h2>${L('Não faço')}</h2><ul><li>${L('thread no twitter sobre produto')}</li><li>${L('palestras motivacionais')}</li><li>${L('mentoria a R$ 0,00')}</li><li>${L('NFT, onlyfans, cripto')}</li></ul></div></div></div>${cracha}</section>`;
+/* ---------- Contato ---------- */
 const contato = `${cabeca('contato', L('Fale comigo'), L('Aceito pautas de jornalismo, propostas de produto e parcerias acadêmicas. Resposta em até 48h úteis.'))}
 <section class="corpo contato">${foto('balcao')}<div class="canais"><a href="${LINKEDIN}"><h2>LinkedIn</h2><span>/in/kaluanbernardo</span><span class="tag">${L('Rede profissional')}</span></a><a href="${SUBSTACK}"><h2>Substack</h2><span>@kaluanbernardo</span><span class="tag">${L('Ensaios mensais')}</span></a>${EMAIL ? `<a href="mailto:${EMAIL}"><h2>${EN ? 'Email' : 'E-mail'}</h2><span>${EMAIL}</span><span class="tag">${EN ? 'Reply within 48 hours on weekdays' : 'Resposta em até 48h úteis'}</span></a>` : ''}</div></section>`;
 
 
 const paginas = [
-  ['index', 'inicio', L('Kaluan Bernardo: produto, conteúdo e pesquisa'), inicio, 'noite'], ['portfolio', 'portfolio', L('Portfólio'), portfolio, 'noite'],
+  ['index', 'inicio', L('Kaluan Bernardo: produto, conteúdo e pesquisa'), inicio, 'noite', SECOES.sobre[1]], ['portfolio', 'portfolio', L('Portfólio'), portfolio, 'noite'],
   ...casos.map((c, i) => [`projeto-${c.id}`, 'portfolio', c.nome, projeto(c, i), 'papel', 'nenhum']),
   ['curriculo', 'curriculo', L('Currículo'), curriculo, 'papel'], ['publicacoes', 'publicacoes', L('Publicações'), publicacoes, 'papel'],
   ['blog', 'blog', 'Blog', blog, 'noite'], ...textos.map((t, i) => [t.id, 'blog', t.titulo, texto(t, i), 'papel']),
-  ['sobre', 'sobre', L('Sobre'), sobre, 'noite'], ['contato', 'contato', L('Fale comigo'), contato, 'noite'],
+  ['contato', 'contato', L('Fale comigo'), contato, 'noite'],
 ].map(([rota, secao, titulo, corpo, chao, g]) => ({ rota, secao, titulo: rota === 'index' ? titulo : `${titulo}, Kaluan Bernardo`, corpo, chao, glifo: g ?? SECOES[secao][1], cor: SECOES[secao][2] }));
 
-const menu = (s) => MENU.map((m) => `<a href="${m}.html" data-secao="${m}" style="${tinta(SECOES[m][2])}" ${(s === 'publicacoes' ? 'curriculo' : s) === m ? 'aria-current="page"' : ''}>${glifo(SECOES[m][1])}<span>${SECOES[m][0]}</span></a>`).join('');
+const NO_MENU = { publicacoes: 'curriculo', inicio: 'sobre' };
+const menu = (s) => MENU.map((m) => `<a href="${m === 'sobre' ? 'index' : m}.html" data-secao="${m}" style="${tinta(SECOES[m][2])}" ${(NO_MENU[s] ?? s) === m ? 'aria-current="page"' : ''}>${glifo(SECOES[m][1])}<span>${SECOES[m][0]}</span></a>`).join('');
 // No <head>: o pagereveal pode vir antes do site.js. O destino pode recusar a transição; a navegação segue sem ela.
 const SEM_QUEIXA = "for(const n of['pagereveal','pageswap'])addEventListener(n,e=>{const t=e.viewTransition;if(t)for(const p of[t.ready,t.finished,t.updateCallbackDone])p?.catch(()=>{})})";
 const casca = (p, estilo, script, miolo, outra = 'https://kaluan.tech/en/', extra = '') => `<!doctype html>
@@ -219,7 +221,7 @@ const casca = (p, estilo, script, miolo, outra = 'https://kaluan.tech/en/', extr
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${p.titulo}</title>
 <meta name="description" content="${L('Portfólio, currículo e textos de Kaluan Bernardo, product manager, jornalista e pesquisador.')}"><meta name="theme-color" content="#151515"><script>${SEM_QUEIXA}</script>${estilo}${extra}</head>
 <body><a class="pular" href="#conteudo">${L('Pular para o conteúdo')}</a>
-<header class="topo"><a class="marca" href="index.html" aria-label="${L('Kaluan Bernardo, início')}"><span class="kb" aria-hidden="true"><i></i>KB</span></a><nav class="menu" aria-label="${L('Principal')}">${menu(p.secao)}</nav><p class="lingua">${EN ? `<a href="${outra}" lang="pt-BR" aria-label="Versão em português">PT</a><b>EN</b>` : `<b>PT</b><a href="${outra}" lang="en" aria-label="English version">EN</a>`}</p></header>
+<header class="topo"><a class="marca" href="index.html" aria-label="${L('Kaluan Bernardo, início')}"><span class="kb" aria-hidden="true"><i></i>KB</span></a><nav class="menu" aria-label="${L('Principal')}">${menu(p.rota === 'index-404' ? '' : p.secao)}</nav><p class="lingua">${EN ? `<a href="${outra}" lang="pt-BR" aria-label="Versão em português">PT</a><b>EN</b>` : `<b>PT</b><a href="${outra}" lang="en" aria-label="English version">EN</a>`}</p></header>
 <main id="conteudo" tabindex="-1">${miolo}</main>
 ${script}</body></html>`;
 
@@ -248,7 +250,7 @@ console.log(paginas.length, 'páginas;', Math.round(um.length / 1024), 'KB no ar
 /* Site publicado: node montar.mjs --publicar <pasta>. Cada página ganha o endereço que já existia no kaluan.tech; o inglês fica em /en/, com as mesmas páginas */
 if (aonde > 0) {
   const P = path.resolve(process.argv[aonde + 1]), A = path.join(P, 'ativos'), ORIGEM = 'https://kaluan.tech', GA = process.env.PUBLIC_GA_ID;
-  const FIXAS = { index: '/', 'index-404': '/', portfolio: '/projetos/', curriculo: '/cv/', publicacoes: '/publicacoes/', blog: '/blog/', sobre: '/sobre/', contato: '/contato/' };
+  const FIXAS = { index: '/', 'index-404': '/', portfolio: '/projetos/', curriculo: '/cv/', publicacoes: '/publicacoes/', blog: '/blog/', contato: '/contato/' };
   const POSTS = { // português, inglês
     'texto-tres-modos': ['2026-04-28-tres-modos', '2026-04-28-three-modes-en'], 'texto-avaliar-ia': ['avaliar-ia', 'testing-ai'],
     'texto-pesquisa-no-produto': ['2026-04-20-pesquisa-no-produto', '2026-04-20-research-in-product-en'], 'texto-ias-com-memoria': ['ias-com-memoria', 'ai-memory'],

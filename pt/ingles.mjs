@@ -21,15 +21,15 @@ export default {
   'Kaluan Bernardo: conheça a minha história': 'Kaluan Bernardo: read my story', 'Girar o seletor: próximo canal': 'Turn the dial: next channel', 'Pausar TV': 'Pause TV', 'Trocar de carreira': 'Switch careers', 'Fechar': 'Close',
   'Transito entre ': 'I move between ', ' e ': ' and ', ' desde 2012.': ' since 2012.',
   // portfólio
-  'Passar projeto': 'Next project', 'Projetos de inteligência artificial com demonstração para usar. Todos são exemplos fictícios.': 'Artificial intelligence projects with demos you can use. All of them are fictional examples.',
+  'Projeto anterior': 'Previous project', 'Próximo projeto': 'Next project', 'Projetos de inteligência artificial com demonstração para usar. Todos são exemplos fictícios.': 'Artificial intelligence projects with demos you can use. All of them are fictional examples.',
   'Filtrar projetos por frente': 'Filter projects by field', 'Palavras-chave:': 'Keywords:', 'Experimente': 'Try it',
   'Projeto fictício. A demonstração segue regras simples e usa dados inventados, sem modelo de IA por trás.': 'Fictional project. The demo follows simple rules and uses made-up data, with no AI model behind it.',
   'Em três textos': 'In three texts', 'O mesmo projeto contado como produto, como reportagem e como pesquisa.': 'The same project told as a product, as a feature and as research.',
   'Formato do texto': 'Text format', 'Outros projetos': 'Other projects', 'Voltar ao portfólio': 'Back to portfolio',
   // currículo
   'Trajetória': 'Experience', 'Catorze cargos desde 2012, entre produto, redações e sala de aula, mais mestrado e doutorado.': 'Fourteen roles since 2012 across product, newsrooms and classrooms, plus an MA and a PhD.',
-  'Baixar PDF': 'Download PDF', 'Abrir LinkedIn': 'Open LinkedIn', 'Vire os crachás': 'Flip the badges', 'Toque ou clique em qualquer um: os detalhes estão no verso.': 'Tap or click any of them: the details are on the back.',
-  'Virar todos': 'Flip all', 'Virar e ver detalhes': 'Flip for details', 'Voltar à frente': 'Back to front', 'Detalhes': 'Details', 'Pesquisa e docência': 'Research and teaching', 'Graduação': 'Undergraduate degree',
+  'Baixar PDF': 'Download PDF', 'Abrir LinkedIn': 'Open LinkedIn',
+  'Virar e ver detalhes': 'Flip for details', 'Voltar à frente': 'Back to front', 'Detalhes': 'Details', 'Pesquisa e docência': 'Research and teaching', 'Graduação': 'Undergraduate degree',
   'Artigos, capítulos, reportagens e palestras. Títulos, veículos e eventos são fictícios.': 'Articles, chapters, features and talks. Titles, outlets and events are fictional.',
   // blog
   'Ler o texto': 'Read the post', 'Escolher textos': 'Choose posts', 'Tenho': 'I have', 'para ler': 'to read', 'Temas': 'Topics', 'Todos': 'All', 'Leia-me': 'Read me', 'Capa': 'Cover', 'IA, produto, comunicação e videogames': 'AI, product, communication and video games',

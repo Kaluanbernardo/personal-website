@@ -29,8 +29,16 @@ function filtros() {
 
 /* Currículo: o link da home para um cargo (?cargo=) rola até ele, abre e marca */
 function curriculo() {
-  const id = consulta().get('cargo'), li = id && $('.percurso') && document.getElementById(id); if (!li || !li.closest('.percurso')) return;
-  setTimeout(() => { const d = $('details', li); if (d) d.open = true; li.scrollIntoView({ behavior: 'instant', block: 'start' }); li.classList.add('achado'); });
+  const caixa = $('.varais'); if (!caixa) return;
+  const botoes = $$('.virar', caixa), linha = $('.vira-tudo'), todos = $('button', linha), virado = (b) => b.getAttribute('aria-expanded') === 'true';
+  const vira = (b, on) => { b.setAttribute('aria-expanded', on); $('.frente-c', b.parentNode).setAttribute('aria-hidden', on); $('.verso-c', b.parentNode).setAttribute('aria-hidden', !on); };
+  const conta = () => { const on = botoes.every(virado); todos.setAttribute('aria-pressed', on); todos.textContent = on ? 'Desvirar todos' : 'Virar todos'; };
+  caixa.classList.add('viram'); linha.hidden = false;
+  botoes.forEach((b) => { b.hidden = false; vira(b, false); b.addEventListener('click', () => { vira(b, !virado(b)); conta(); }); });
+  todos.addEventListener('click', () => { const on = !botoes.every(virado); botoes.forEach((b) => vira(b, on)); conta(); });
+
+  const id = consulta().get('cargo'), li = id && document.getElementById(id); if (!li?.closest('.percurso')) return;
+  setTimeout(() => { li.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'center' }); const b = $('.virar', li); if (b) { vira(b, true); conta(); } li.classList.add('achado'); });
 }
 
 /* Portfólio: baralho de projetos. Arrastar ou apertar o botão passa a carta de cima. */

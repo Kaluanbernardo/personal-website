@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { casos, textos, pubs, recentes, antigos, formacao } from './dados.mjs';
+import { casos, textos, pubs, cargos, formacao } from './dados.mjs';
 const R = import.meta.dirname, le = (f) => fs.readFileSync(path.join(R, f), 'utf8');
 
 /* Cor e glifo de cada seção, como no site atual */
@@ -66,15 +66,15 @@ const destaque = {
   cont: ['Reportagem fictícia', 'fase', ...obra('O bairro que virou fase de videogame')],
   pesq: ['Capítulo fictício', 'leitura', ...obra('Videogames e memória na América Latina')],
 };
-/* Currículo com endereço em cada item, para a home apontar direto, e a frente escrita nos cargos recentes */
-const etiqueta = (k) => `<span class="selo" style="${tinta(FRENTES[k][2])}">${glifo(FRENTES[k][1])}${FRENTES[k][0]}</span>`;
+/* Currículo em crachás: um varal por frente. Cada item tem endereço, para a home apontar direto */
 const ids = new Set();
-const enderecar = (html, comSelo) => html.split(/(?=<li(?: data-f="\w+")?>(?:<details>|<time>|<b>))/).map((li) => {
-  const id = li.match(/<b>(.*?)<\/b>/)[1].normalize('NFD').replace(/[^\w ]/g, '').toLowerCase().replace(/ /g, '-'), f = li.match(/ data-f="(\w+)"/);
-  ids.add(id); if (!f) return li.replace('<li', `<li id="${id}"`);
-  const com = li.replace(f[0], ` id="${id}"`); return !comSelo ? com : com.replace(/(<\/b><span[^>]*>.*?<\/span>)/, `$1${etiqueta(f[1])}`);
-}).join('');
-const cv = { recentes: enderecar(recentes, true), antigos: enderecar(antigos), formacao: enderecar(formacao.trim()) };
+const endereco = (nome) => { const id = nome.normalize('NFD').replace(/[^\w ]/g, '').toLowerCase().replace(/ /g, '-'); ids.add(id); return id; };
+if (cargos.length !== 14) throw new Error(`currículo com ${cargos.length} cargos`);
+const aba = (t) => `<span class="aba" aria-hidden="true">${t}<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 2v5h-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></span>`;
+const credencial = (c) => { const [, g, cor] = FRENTES[c.frente]; return `<li id="${endereco(c.casa)}" style="${tinta(cor)}"><article class="credencial"><span class="fitilho" aria-hidden="true"></span><time>${c.tempo}</time><div class="lados"><div class="lado frente-c">${glifo(g)}<h3>${c.casa}</h3><p class="papel">${c.papel}</p><p>${c.resultado}</p>${aba('Ver detalhes')}</div><div class="lado verso-c"><h4>${c.casa}</h4><ul>${c.detalhes.map((d) => `<li>${d}</li>`).join('')}</ul>${aba('Voltar à frente')}</div></div><button type="button" class="virar" aria-expanded="false" aria-label="Detalhes: ${c.casa}" hidden></button></article></li>`; };
+const varal = (k) => `<section class="area-varal" data-frente="${k}"><h2>${glifo(FRENTES[k][1])}${FRENTES[k][0]}</h2><ol class="varal">${cargos.filter((c) => c.frente === k).map(credencial).join('')}</ol></section>`;
+const estudos = formacao.trim().replace(/<li><b>(.*?)<\/b>/g, (_, b) => `<li id="${endereco(b)}"><b>${b}</b>`);
+const varais = ['prod', 'pesq', 'cont'].map(varal).join('');
 for (const [, , , id] of Object.values(cargosDe).flat()) if (!ids.has(id)) throw new Error(`cargo fora do currículo: ${id}`);
 
 /* A TV: um modelo 3D (tv3d.js) por cima da página. O primeiro canal é o retrato; cada carreira tem o seu */
@@ -128,9 +128,9 @@ const projeto = (c, i) => {
 /* ---------- Currículo e publicações ---------- */
 const duas = (qual) => `<nav class="duas" aria-label="Currículo">${[['curriculo', 'Trajetória'], ['publicacoes', 'Publicações']].map(([r, n]) => `<a href="${r}.html" ${r === qual ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
 const curriculo = `${cabeca('curriculo', 'Currículo', 'Catorze cargos desde 2012, entre produto, redações e sala de aula.', `<div class="acoes">${duas('curriculo')}<a class="botao" href="${PDF}">Baixar PDF</a><a class="botao claro" href="${LINKEDIN}">Abrir LinkedIn</a></div>`)}
-<section class="corpo percurso"><h2>Experiência</h2><ol class="cargos">${cv.recentes}</ol>
-<h2>Antes de 2020</h2><ol class="antigos">${cv.antigos}</ol>
-<h2>Formação</h2><ul class="formacao">${cv.formacao}</ul></section>`;
+<section class="corpo percurso"><p class="vira-tudo" hidden><span>Os crachás viram: a frente traz o principal, o verso traz os detalhes.</span><button type="button" class="botao" aria-pressed="false">Virar todos</button></p>
+<div class="varais">${varais}</div>
+<h2>Formação</h2><ul class="formacao">${estudos}</ul></section>`;
 const anos = [...new Set(pubs.map((p) => p.ano))];
 const publicacoes = `${cabeca('publicacoes', 'Publicações', 'Artigos, capítulos, reportagens e palestras. Títulos, veículos e eventos são fictícios.', duas('publicacoes'))}
 <section class="corpo anos">${anos.map((a) => `<section><h2>${a}</h2><ul>${pubs.filter((p) => p.ano === a).map((p) => `<li><b>${p.titulo}</b><span>${p.onde}</span><span class="tag">${p.tipo}</span></li>`).join('')}</ul></section>`).join('')}</section>`;
@@ -176,6 +176,7 @@ const sobre = `${cabeca('sobre', 'Sobre mim', '')}
 const contato = `${cabeca('contato', 'Fale comigo', 'Aceito pautas de jornalismo, propostas de produto e parcerias acadêmicas. Resposta em até 48h úteis.')}
 <section class="corpo contato">${foto('balcao')}<div class="canais"><a href="${LINKEDIN}"><h2>LinkedIn</h2><span>/in/kaluanbernardo</span><span class="tag">Rede profissional</span></a><a href="${SUBSTACK}"><h2>Substack</h2><span>@kaluanbernardo</span><span class="tag">Ensaios mensais</span></a>${EMAIL ? `<a href="mailto:${EMAIL}"><h2>E-mail</h2><span>${EMAIL}</span><span class="tag">Resposta em até 48h úteis</span></a>` : ''}</div></section>`;
 
+
 const paginas = [
   ['index', 'inicio', 'Kaluan Bernardo: produto, conteúdo e pesquisa', inicio, 'noite'], ['portfolio', 'portfolio', 'Portfólio', portfolio, 'noite'],
   ...casos.map((c, i) => [`projeto-${c.id}`, 'portfolio', c.nome, projeto(c, i), 'papel', 'nenhum']),
@@ -209,11 +210,11 @@ for (const p of paginas) fs.writeFileSync(path.join(S, `${p.rota}.html`), casca(
 const usadas = new Set(CANAIS.flatMap((c) => [`canal-${c[3]}`, `tv-${c[3]}`])), uri = (f, t) => `data:${t};base64,${fs.readFileSync(path.join(R, f)).toString('base64')}`;
 const interno = (h) => h.replace(/href="([\w-]+)\.html(\?[^"]*)?"/g, (_, r, q = '') => `href="#/${r}${q}"`).replace(/(src|srcset|href)="fotos\/([\w-]+)\.webp"/g, (_, a, n) => { usadas.add(n); return `data-${a}="${n}"`; });
 const modelos = paginas.map((p) => `<template data-rota="${p.rota}" data-secao="${p.secao}" data-glifo="${p.glifo}" data-chao="${p.chao}" data-titulo="${p.titulo}" data-estilo="${tinta(p.cor)}">${interno(p.corpo)}</template>`).join('\n');
-const cssUm = css.replace(/url\(fonts\/([\w.]+)\)/g, (_, f) => `url(${uri(`fonts/${f}`, 'font/woff2')})`);
+const cssUm = css.replace(/url\(fonts\/([\w.]+)\)/g, (_, f) => `url(${uri(`fonts/${f}`, 'font/woff2')})`).replace(/url\((fotos\/[\w-]+\.webp)\)/g, (_, f) => `url(${uri(f, 'image/webp')})`);
 const imgs = JSON.stringify(Object.fromEntries([...usadas].map((n) => [n, uri(`fotos/${n}.webp`, 'image/webp')])));
 const um = interno(casca(paginas[0], '%CSS%', `${modelos}<script>%3D%</script><script>%JS%</script>`, '<noscript>Esta versão de um arquivo só precisa de JavaScript.</noscript>'))
   .replace('%CSS%', () => `<style>${cssUm}</style>`).replace('%3D%', () => le(TV).replace(/<\/script/g, '<\\/script')).replace('%JS%', () => `const IMG = ${imgs};\n${js}\n${le('rotas.js')}`);
-if (aonde < 0) fs.writeFileSync(path.join(R, '..', 'kaluan-tech-v13-blog-revista.html'), um);
+if (aonde < 0) fs.writeFileSync(path.join(R, '..', 'kaluan-tech-v14-varal-de-crachas.html'), um);
 console.log(paginas.length, 'páginas;', Math.round(um.length / 1024), 'KB no arquivo único');
 
 /* Site publicado: node montar.mjs --publicar <pasta>. Cada página ganha o endereço que já existia no kaluan.tech */

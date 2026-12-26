@@ -228,7 +228,7 @@ const cssUm = css.replace(/url\(fonts\/([\w.]+)\)/g, (_, f) => `url(${uri(`fonts
 const imgs = JSON.stringify(Object.fromEntries([...usadas].map((n) => [n, uri(`fotos/${n}.webp`, 'image/webp')])));
 const um = interno(casca(paginas[0], '%CSS%', `${modelos}<script>%3D%</script><script>%JS%</script>`, '<noscript>Esta versão de um arquivo só precisa de JavaScript.</noscript>'))
   .replace('%CSS%', () => `<style>${cssUm}</style>`).replace('%3D%', () => le(TV).replace(/<\/script/g, '<\\/script')).replace('%JS%', () => `const IMG = ${imgs};\n${js}\n${le('rotas.js')}`);
-if (aonde < 0) fs.writeFileSync(path.join(R, '..', 'kaluan-tech-v17-globo.html'), um);
+if (aonde < 0) fs.writeFileSync(path.join(R, '..', 'kaluan-tech.html'), um);
 console.log(paginas.length, 'páginas;', Math.round(um.length / 1024), 'KB no arquivo único');
 
 /* Site publicado: node montar.mjs --publicar <pasta>. Cada página ganha o endereço que já existia no kaluan.tech */

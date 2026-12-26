@@ -136,27 +136,45 @@ const publicacoes = `${cabeca('publicacoes', 'Publicações', 'Artigos, capítul
 <section class="corpo anos">${anos.map((a) => `<section><h2>${a}</h2><ul>${pubs.filter((p) => p.ano === a).map((p) => `<li><b>${p.titulo}</b><span>${p.onde}</span><span class="tag">${p.tipo}</span></li>`).join('')}</ul></section>`).join('')}</section>`;
 
 /* ---------- Blog: uma revista. A ordem abaixo é a ordem de leitura; o CSS e o revista.js dobram ---------- */
-const FANZINE = { // cor da página e recorte de cada texto
-  'texto-tres-modos': ['sol', 'lapis'], 'texto-avaliar-ia': ['menta', 'aviao'], 'texto-pesquisa-no-produto': ['tomate', 'cadeira'],
-  'texto-ias-com-memoria': ['lima', 'fossil'], 'texto-economia-da-atencao': ['cobalto', 'megafone'], 'texto-metodologias-de-descoberta': ['rosa', 'livro'],
+const COR = { // cor da página de cada texto
+  'texto-tres-modos': 'sol', 'texto-avaliar-ia': 'menta', 'texto-pesquisa-no-produto': 'tomate',
+  'texto-ias-com-memoria': 'lima', 'texto-economia-da-atencao': 'cobalto', 'texto-metodologias-de-descoberta': 'rosa',
 };
 const seta = '<svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
-const recorte = (n, extra = '') => { const [w, h] = { lapis: [340, 760], aviao: [760, 425], cadeira: [584, 684], fossil: [745, 628], megafone: [743, 667], livro: [594, 665] }[n]; return `<img class="recorte ${n}" src="fotos/recorte-${n}.webp" alt="" width="${w}" height="${h}" draggable="false" ${extra}>`; };
-const tiras = (t) => { // o título em tiras de papel, de duas a três palavras
-  const l = ['']; for (const w of t.split(' ')) { const u = l.at(-1); if (u && (u + w).length > 13) l.push(w); else l[l.length - 1] = u ? `${u} ${w}` : w; }
-  return l.map((x) => `<span class="tira">${x}</span>`).join(' ');
-};
+/* Capa: um globo de linguagem. Cada barra é uma palavra dos textos do blog, na ordem em que aparece e com o comprimento dela; os assuntos do blog acendem */
+const globo = (() => {
+  const palavras = textos.flatMap((t) => [t.titulo, ...t.corpo].join(' ').split(/\s+/)), rad = Math.PI / 180;
+  const acesa = (p) => /^(ias?|produtos?|plataformas?|sprint)\b/i.test(p) ? 'a' : /^(texto|imprensa|comunicação|reportagem|pesquisa|professor(es)?|jogos?|jogador|personagens|memória)\b/i.test(p) ? 'b' : '';
+  const ponto = (lat, lon) => { // esfera inclinada para a frente e para o lado
+    const x = Math.cos(lat) * Math.sin(lon), y = Math.sin(lat), z = Math.cos(lat) * Math.cos(lon), t = 24 * rad, r = -20 * rad;
+    const v = y * Math.cos(t) - z * Math.sin(t), w = y * Math.sin(t) + z * Math.cos(t);
+    return [x * Math.cos(r) - v * Math.sin(r), -(x * Math.sin(r) + v * Math.cos(r)), w];
+  };
+  const camadas = { fundo: '', '': '', a: '', b: '' }; let k = 0;
+  for (let g = 85; g >= -85; g -= 5) {
+    const lat = g * rad, meia = 1.15 * rad, passo = 1.3 * rad / Math.cos(lat); let lon = -Math.PI; // 1,3 grau por letra no equador
+    while (true) {
+      const p = palavras[k % palavras.length], fim = lon + p.length * passo; if (fim > Math.PI - passo) break; k += 1;
+      const n = Math.max(1, Math.ceil((fim - lon) / (6 * rad))), borda = (l, i) => ponto(l, lon + (fim - lon) * i / n), faixa = [...Array(n + 1).keys()];
+      const pts = [...faixa.map((i) => borda(lat + meia, i)), ...faixa.reverse().map((i) => borda(lat - meia, i))];
+      const frente = pts.every((q) => q[2] > 0), d = `M${pts.map((q) => `${Math.round(500 + q[0] * 498)} ${Math.round(500 + q[1] * 498)}`).join('L')}z`;
+      if (frente) camadas[acesa(p)] += d; else if (pts.every((q) => q[2] <= 0)) camadas.fundo += d;
+      lon = fim + 1.6 * passo;
+    }
+  }
+  return `<svg class="globo" viewBox="0 0 1000 1000" aria-hidden="true">${Object.entries(camadas).map(([c, d]) => `<path class="g-${c || 'n'}" d="${d}"/>`).join('')}</svg>`;
+})();
 /* A capa, o Leia-me (tempo, temas e lista na mesma página) e uma página por texto. A página inteira leva ao texto; o canto dobrado vira a folha */
 const canto = `<button type="button" class="canto" tabindex="-1" aria-hidden="true">${seta}</button>`;
-const post = (t, k) => { const [cor, img] = FANZINE[t.id]; return `<article class="pagina post" style="${tinta(cor)}" data-texto="${t.id}" data-dia="${t.data}" data-tema="${t.tag}" data-min="${parseInt(t.min, 10)}" aria-label="${t.titulo}">${recorte(img, k > 1 ? 'loading="lazy"' : '')}<p class="dymo">${t.tag}, ${t.min}</p><time class="dymo">${t.data}</time><h2>${tiras(t.titulo)}</h2><p class="olho">${t.corpo[0]}</p><div class="pe"><a class="botao ler" href="${t.id}.html" draggable="false" aria-label="Ler o texto: ${t.titulo}">Ler o texto${seta}</a></div>${canto}</article>`; };
+const post = (t) => { return `<article class="pagina post" style="${tinta(COR[t.id])}" data-texto="${t.id}" data-dia="${t.data}" data-tema="${t.tag}" data-min="${parseInt(t.min, 10)}" aria-label="${t.titulo}"><p class="dymo">${t.tag}, ${t.min}</p><time class="dymo">${t.data}</time><h2>${t.titulo}</h2><p class="olho">${t.corpo[0]}</p><p class="comeco">${t.corpo[1]}</p><div class="pe"><a class="botao ler" href="${t.id}.html" draggable="false" aria-label="Ler o texto: ${t.titulo}">Ler o texto${seta}</a></div>${canto}</article>`; };
 const curta = (d) => d.replace(/ de (...).*/, ' $1');
 const total = textos.reduce((s, t) => s + parseInt(t.min, 10), 0), menor = Math.min(...textos.map((t) => parseInt(t.min, 10))), temas = [...new Set(textos.map((t) => t.tag))].sort();
 const escolha = `<form class="escolha" aria-label="Escolher textos"><div class="tenho"><label for="minutos">Tenho <output for="minutos">${total} min</output> para ler</label><input type="range" id="minutos" min="${menor}" max="${total}" value="${total}"></div><div class="temas" role="group" aria-label="Temas"><button type="button" data-tema="" aria-pressed="true">Todos</button>${temas.map((t) => `<button type="button" data-tema="${t}" aria-pressed="false">${t}</button>`).join('')}</div></form>`;
 const leiaMe = `<section class="pagina leia-me" style="${tinta('papel')}" data-dia="Leia-me" aria-label="Leia-me"><h2>Leia-me</h2>${escolha}<ol>${textos.map((t) => `<li data-min="${parseInt(t.min, 10)}" data-tema="${t.tag}" data-ir="${t.id}"><a href="${t.id}.html" draggable="false"><b><span>${t.titulo}</span></b><span>${t.tag}, ${t.min}</span><time>${curta(t.data)}</time></a></li>`).join('')}</ol><p class="cabem" role="status"></p>${canto}</section>`;
 const paginasBlog = [
-  `<section class="pagina frente-capa" style="${tinta('cobalto')}" aria-label="Capa"><h1 aria-label="Blog">${[...'Blog'].map((l) => `<span aria-hidden="true">${l}</span>`).join('')}</h1>${recorte('livro')}${recorte('megafone')}${recorte('fossil')}${recorte('lapis')}<p class="chamada um">IA, produto,</p><p class="chamada dois">comunicação e</p><p class="chamada tres">videogames</p><button type="button" class="abrir" data-vira="1">Abrir a revista${seta}</button>${canto}</section>`,
+  `<section class="pagina frente-capa" style="${tinta('cobalto')}" aria-label="Capa"><h1>Blog</h1><p class="assuntos">IA, produto, comunicação e videogames</p>${globo}<button type="button" class="abrir" data-vira="1">Leia${seta}</button>${canto}</section>`,
   leiaMe,
-  ...textos.map(post),
+  ...textos.map((t) => post(t)),
 ];
 const blog = `<section class="banca" aria-label="Revista do blog" aria-roledescription="revista"><div class="revista" data-conta="${textos.length} textos, ${total} min de leitura">${paginasBlog.join('')}</div>
 <div class="folhear"><button type="button" class="botao" data-vira="-1">${seta}Anterior</button><p role="status"></p><button type="button" class="botao" data-vira="1">Próxima${seta}</button></div></section>`;
@@ -210,7 +228,7 @@ const cssUm = css.replace(/url\(fonts\/([\w.]+)\)/g, (_, f) => `url(${uri(`fonts
 const imgs = JSON.stringify(Object.fromEntries([...usadas].map((n) => [n, uri(`fotos/${n}.webp`, 'image/webp')])));
 const um = interno(casca(paginas[0], '%CSS%', `${modelos}<script>%3D%</script><script>%JS%</script>`, '<noscript>Esta versão de um arquivo só precisa de JavaScript.</noscript>'))
   .replace('%CSS%', () => `<style>${cssUm}</style>`).replace('%3D%', () => le(TV).replace(/<\/script/g, '<\\/script')).replace('%JS%', () => `const IMG = ${imgs};\n${js}\n${le('rotas.js')}`);
-if (aonde < 0) fs.writeFileSync(path.join(R, '..', 'kaluan-tech-v16-leia-me.html'), um);
+if (aonde < 0) fs.writeFileSync(path.join(R, '..', 'kaluan-tech-v17-globo.html'), um);
 console.log(paginas.length, 'páginas;', Math.round(um.length / 1024), 'KB no arquivo único');
 
 /* Site publicado: node montar.mjs --publicar <pasta>. Cada página ganha o endereço que já existia no kaluan.tech */

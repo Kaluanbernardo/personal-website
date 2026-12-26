@@ -30,50 +30,66 @@ function filtros() {
 /* Currículo: o link da home para um cargo (?cargo=) rola até ele, abre e marca */
 function curriculo() {
   const caixa = $('.varais'); if (!caixa) return;
-  const botoes = $$('.virar', caixa), linha = $('.vira-tudo'), todos = $('button', linha), virado = (b) => b.getAttribute('aria-expanded') === 'true';
   const vira = (b, on) => { b.setAttribute('aria-expanded', on); $('.frente-c', b.parentNode).setAttribute('aria-hidden', on); $('.verso-c', b.parentNode).setAttribute('aria-hidden', !on); };
-  const conta = () => { const on = botoes.every(virado); todos.setAttribute('aria-pressed', on); todos.textContent = on ? FALA.desvirar : FALA.virar; };
-  caixa.classList.add('viram'); linha.hidden = false;
-  botoes.forEach((b) => { b.hidden = false; vira(b, false); b.addEventListener('click', () => { vira(b, !virado(b)); conta(); }); });
-  todos.addEventListener('click', () => { const on = !botoes.every(virado); botoes.forEach((b) => vira(b, on)); conta(); });
+  caixa.classList.add('viram');
+  $$('.virar', caixa).forEach((b) => { b.hidden = false; vira(b, false); b.addEventListener('click', () => vira(b, b.getAttribute('aria-expanded') !== 'true')); });
 
   const id = consulta().get('cargo'), li = id && document.getElementById(id); if (!li?.closest('.percurso')) return;
-  setTimeout(() => { li.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'center' }); const b = $('.virar', li); if (b) { vira(b, true); conta(); } li.classList.add('achado'); });
+  setTimeout(() => { li.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'center' }); const b = $('.virar', li); if (b) vira(b, true); li.classList.add('achado'); });
 }
 
-/* Portfólio: baralho de projetos. Arrastar ou apertar o botão passa a carta de cima. */
+/* Portfólio: baralho que vai e volta. A carta de cima sai pela esquerda; a anterior entra por lá.
+   Botões, setas do teclado e arrasto fazem o mesmo movimento, e k diz onde a carta está: 0 em cima do baralho, 1 fora dele */
 function baralho() {
   const mesa = $('.mesa'); if (!mesa) return;
-  let ordem = $$('.carta', mesa), giro = 0, puxa = null, arrastou = false, voando = false;
+  const cartas = $$('.carta', mesa), conta = $('.passar p', mesa); let ordem = [...cartas], puxa = null, arrastou = false, voando = false;
   const arruma = () => ordem.forEach((c, p) => { c.style.setProperty('--p', p); c.toggleAttribute('data-topo', !p); c.tabIndex = p ? -1 : 0; c.toggleAttribute('inert', !!p); });
-  const limpa = (c) => { c.classList.remove('solta'); c.style.translate = c.style.rotate = ''; };
-  async function passa(lado = 1) {
+  const diz = () => { const n = cartas.indexOf(ordem[0]) + 1; conta.innerHTML = `<span aria-hidden="true">${n}/${cartas.length}</span><span class="so-voz"></span>`; $('.so-voz', conta).textContent = FALA.projeto(n, cartas.length, $('.etiqueta', ordem[0]).textContent); };
+  const lugar = (k, volta) => ({ translate: `${-k * 125}% ${-k * 6}%`, rotate: `${3 - k * 21}deg`, opacity: volta ? Math.min(1, (1 - k) * 5) : 1 });
+  const limpa = (c) => { c.classList.remove('solta'); c.style.translate = c.style.rotate = c.style.opacity = ''; };
+  const daVez = (lado) => ordem.at(lado > 0 ? 0 : -1);
+  /* Leva a carta até o fim (ou de volta, se o arrasto foi curto) e só então refaz a ordem */
+  async function passa(lado, k = lado > 0 ? 0 : 1, vale = true) {
     if (voando) return; voando = true;
-    const c = ordem[0];
-    if (!calmo.matches) await c.animate({ translate: `${lado * 120}% -6%`, rotate: `${lado * 18}deg` }, { duration: 260, easing: 'cubic-bezier(.3, 0, .8, .4)' }).finished.catch(() => {});
-    limpa(c); ordem = [...ordem.slice(1), c]; giro += lado; mesa.style.setProperty('--giro', giro); arruma(); voando = false;
+    const c = daVez(lado), fim = (lado > 0) === vale ? 1 : 0, volta = lado < 0, comFoco = mesa.contains(document.activeElement) && document.activeElement.matches('.carta');
+    if (!calmo.matches) { c.classList.add('solta'); await c.animate([lugar(k, volta), lugar(fim, volta)], { duration: 120 + 200 * Math.abs(fim - k), easing: fim ? 'cubic-bezier(.3, 0, .8, .4)' : 'cubic-bezier(.16, 1, .3, 1)' }).finished.catch(() => {}); Object.assign(c.style, lugar(fim, volta)); }
+    if (vale) { ordem = lado > 0 ? [...ordem.slice(1), c] : [c, ...ordem.slice(0, -1)]; arruma(); diz(); if (comFoco) ordem[0].focus({ preventScroll: true }); }
+    limpa(c); voando = false;
   }
-  arruma();
-  $('.passar', mesa).addEventListener('click', () => passa());
-  ordem.forEach((c) => {
+  arruma(); diz();
+  $$('[data-passa]', mesa).forEach((b) => b.addEventListener('click', () => passa(+b.dataset.passa)));
+  const tecla = (e) => {
+    if (!mesa.isConnected) return removeEventListener('keydown', tecla);
+    const lado = { ArrowRight: 1, ArrowLeft: -1 }[e.key], r = mesa.getBoundingClientRect(); if (!lado || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.target.matches?.('input, select, textarea') || r.bottom < 80 || r.top > innerHeight) return;
+    e.preventDefault(); passa(lado);
+  };
+  addEventListener('keydown', tecla);
+  cartas.forEach((c) => {
     c.addEventListener('pointerdown', (e) => { arrastou = false; if (c === ordem[0] && !voando && !e.button) puxa = { x: e.clientX, t: e.timeStamp, dx: 0 }; });
     c.addEventListener('pointermove', (e) => {
       if (!puxa) return;
       puxa.dx = e.clientX - puxa.x;
       if (!arrastou && Math.abs(puxa.dx) < 8) return;
-      if (!arrastou) { arrastou = true; c.setPointerCapture(e.pointerId); c.classList.add('solta'); }
-      c.style.translate = `${puxa.dx}px 0`; c.style.rotate = `${3 + puxa.dx / 14}deg`;
+      if (!arrastou) { arrastou = true; c.setPointerCapture(e.pointerId); }
+      const lado = puxa.dx < 0 ? 1 : -1, larg = c.offsetWidth * 1.25, a = daVez(lado); if (puxa.lado && puxa.lado !== lado) limpa(daVez(puxa.lado));
+      puxa.lado = lado; puxa.k = Math.min(1, Math.max(0, lado > 0 ? -puxa.dx / larg : 1 - puxa.dx / larg)); a.classList.add('solta'); Object.assign(a.style, lugar(puxa.k, lado < 0));
     });
     const solta = (e) => {
       if (!puxa) return;
-      const { dx, t } = puxa, rapido = Math.abs(dx) / Math.max(1, e.timeStamp - t) > .5; puxa = null;
-      if (!arrastou) return;
-      if (e.type === 'pointerup' && (Math.abs(dx) > c.offsetWidth * .3 || rapido)) passa(Math.sign(dx)); else limpa(c);
+      const { dx, t, lado, k } = puxa, rapido = Math.abs(dx) / Math.max(1, e.timeStamp - t) > .5; puxa = null;
+      if (lado) passa(lado, k, e.type === 'pointerup' && (Math.abs(dx) > c.offsetWidth * .3 || rapido));
     };
     c.addEventListener('pointerup', solta); c.addEventListener('pointercancel', solta);
     c.addEventListener('click', (e) => { if (arrastou) { e.preventDefault(); e.stopPropagation(); arrastou = false; } });
   });
 }
+
+/* Home: "Sobre" no menu, a faixa e o canal do retrato descem até o texto */
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[href="#sobre"], .menu a[data-secao="sobre"][aria-current]'), alvo = $('#sobre');
+  if (!a || !alvo || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); e.stopImmediatePropagation(); alvo.focus({ preventScroll: true }); alvo.scrollIntoView({ behavior: calmo.matches ? 'instant' : 'smooth', block: 'start' });
+});
 
 /* Peças comuns às demonstrações dos dois idiomas */
 const escapa = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));

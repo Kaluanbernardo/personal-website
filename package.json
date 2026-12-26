@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node pt/montar.mjs --publicar dist",
     "preview": "astro preview",
     "astro": "astro",
     "migrate:notion": "node scripts/migrate-notion-to-mdoc.mjs"

@@ -6,3 +6,6 @@ dist/
 !.env.example
 .DS_Store
 *.log
+
+# Páginas em português: saída de teste do pt/montar.mjs
+pt/site/

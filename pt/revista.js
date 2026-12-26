@@ -1,11 +1,10 @@
-/* Blog: a revista, com uma capa e um texto por página. Duas páginas abertas no desktop, uma por vez no celular.
+/* Blog: a revista, com capa, Leia-me e um texto por página. Duas páginas abertas no desktop, uma por vez no celular.
    Páginas de número par (contando do zero) são frente de folha; as ímpares, verso. */
 function revista() {
   const rev = $('.revista'); if (!rev) return;
-  const todas = $$('.pagina', rev), estreita = matchMedia('(max-width: 899px)'), banca = $('.banca');
-  let pags = todas, n = pags.length;
-  const ultima = () => n % 2 ? n - 1 : n; // com capa e número par de textos, a última folha termina aberta
-  let atual = 0, voando = false, puxa = null, abriu = false, remontar = false;
+  const pags = $$('.pagina', rev), n = pags.length, estreita = matchMedia('(max-width: 899px)'), banca = $('.banca');
+  const ultima = () => n % 2 ? n - 1 : n; // com número ímpar de páginas, a última folha termina aberta
+  let atual = 0, voando = false, puxa = null, abriu = false;
   const passo = () => estreita.matches ? 1 : 2;
   // No desktop, "atual" é a página da direita (par), e 0 é a capa fechada
   const acerta = (p) => estreita.matches ? Math.min(n - 1, Math.max(0, p)) : Math.min(ultima(), Math.max(0, Math.ceil(p / 2) * 2));
@@ -20,12 +19,13 @@ function revista() {
     pags.forEach((g, i) => { const on = v.includes(i); g.style.cssText = g.dataset.cor; g.toggleAttribute('data-fora', !on && i !== sob); g.inert = !on; });
     rev.dataset.lugar = lugar(p);
     if (!anuncia) return;
-    $('.folhear p').textContent = p ? dias(v) : conta();
+    $('.folhear p').textContent = p ? dias(v) : rev.dataset.conta;
     const foco = document.activeElement, perdeu = !foco || foco === document.body || foco.closest('[inert]');
     volta.disabled = p === 0; segue.disabled = p === 0 || p >= (estreita.matches ? n - 1 : ultima());
-    if (foco === volta && volta.disabled || foco === segue && segue.disabled || perdeu && abriu && !foco?.closest('.escolha')) (p === 0 ? $('.abrir') : segue.disabled ? volta : segue).focus({ preventScroll: true });
-    consertar([p && `p=${v[0]}`, ...filtro()].filter(Boolean).join('&'));
+    if (foco === volta && volta.disabled || foco === segue && segue.disabled || perdeu && abriu) (p === 0 ? $('.abrir') : segue.disabled ? volta : segue).focus({ preventScroll: true });
+    guarda();
   }
+  function guarda() { consertar([atual && `p=${visiveis(atual)[0]}`, ...filtro()].filter(Boolean).join('&')); }
 
   /* A folha que vira: no desktop, a frente de uma e o verso da outra; no celular, a página gira pela lombada */
   function prepara(para) {
@@ -52,7 +52,7 @@ function revista() {
       if (!rev.isConnected) return;
       const x = Math.min(1, (t - t0) / dura), e = 1 - (1 - x) ** 3; f.poe(de + (alvo - de) * e);
       if (x < 1) return requestAnimationFrame(quadro);
-      voando = false; if (fim) atual = f.para; arruma(atual, fim); if (remontar) { remontar = false; monta(); }
+      voando = false; if (fim) atual = f.para; arruma(atual, fim);
     };
     requestAnimationFrame(quadro);
   }
@@ -62,46 +62,44 @@ function revista() {
     termina(prepara(p), true);
   }
 
-  todas.forEach((g) => { g.dataset.cor = g.getAttribute('style') ?? ''; });
-  /* A escolha monta a revista: ficam os textos dos temas marcados que cabem, em ordem, no tempo dado */
-  const tempo = $('#minutos'), chaves = $$('.temas button'), cheio = +tempo.max, min = (g) => +g.dataset.min;
+  pags.forEach((g) => { g.dataset.cor = g.getAttribute('style') ?? ''; });
+  const cor = (i) => pags[i]?.style.getPropertyValue('--tinta') || 'var(--noite)';
+  pags.forEach((g, i) => { const c = $('.canto', g); c.style.setProperty('--sob', i === 1 ? 'var(--mesa)' : cor(i % 2 ? i - 2 : i + 2)); c.style.setProperty('--sob-cel', cor(i + 1)); });
+
+  /* Leia-me: a lista risca o que não é dos temas marcados ou não cabe, em ordem, no tempo dado */
+  const tempo = $('#minutos'), chaves = $$('.temas button'), cheio = +tempo.max, itens = $$('.leia-me [data-min]');
   const marcados = () => chaves.filter((b) => b.dataset.tema && b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.tema);
   const marca = (l) => chaves.forEach((b) => b.setAttribute('aria-pressed', b.dataset.tema ? l.includes(b.dataset.tema) : !l.length));
   function filtro() { const l = marcados(); return [l.length && `tema=${l.map(encodeURIComponent).join(',')}`, +tempo.value < cheio && `min=${tempo.value}`]; }
-  function conta() { const s = pags.slice(1).reduce((a, g) => a + min(g), 0); return `${n === 2 ? '1 texto' : `${n - 1} textos`}, ${s} min de leitura`; }
-  function separa() {
-    const l = marcados(), doTema = todas.slice(1).filter((g) => !l.length || l.includes(g.dataset.tema)); let resta;
-    tempo.min = Math.min(...doTema.map(min)); resta = +tempo.value; // o mínimo é o texto mais curto do tema: sempre cabe um
+  function risca() {
+    const l = marcados(), doTema = itens.filter((li) => !l.length || l.includes(li.dataset.tema)); let soma = 0, q = 0;
+    tempo.min = Math.min(...doTema.map((li) => +li.dataset.min)); // o mínimo é o texto mais curto do tema: sempre cabe um
+    itens.forEach((li) => {
+      const m = +li.dataset.min, cabe = doTema.includes(li) && soma + m <= +tempo.value; if (cabe) { soma += m; q += 1; }
+      li.classList.toggle('riscado', !cabe); $('a', li).toggleAttribute('aria-description', false); if (!cabe) $('a', li).setAttribute('aria-description', 'fora da escolha');
+    });
     $('.escolha output').textContent = `${tempo.value} min`; tempo.setAttribute('aria-valuetext', `${tempo.value} minutos`); tempo.style.setProperty('--cheio', `${(tempo.value - tempo.min) / (tempo.max - tempo.min) * 100}%`);
-    pags = [todas[0], ...doTema.filter((g) => min(g) <= resta && (resta -= min(g), true))]; n = pags.length;
-    const mudou = n !== rev.children.length || pags.some((g, i) => g !== rev.children[i]); if (mudou) rev.replaceChildren(...pags);
-    const cor = (i) => pags[i]?.style.getPropertyValue('--tinta') || 'var(--noite)';
-    pags.forEach((g, i) => { const c = $('.canto', g); c.style.setProperty('--sob', cor(i % 2 ? i - 2 : i + 2)); if (i === 1) c.style.setProperty('--sob', 'var(--mesa)'); c.style.setProperty('--sob-cel', cor(i + 1)); });
-    return mudou;
+    $('.cabem').textContent = `${q === 1 ? '1 texto' : `${q} textos`}, ${soma} min de leitura`;
   }
-  // Fechada, a revista abre no primeiro texto escolhido; aberta, volta a ele
-  function monta() {
-    if (voando) { remontar = true; return; }
-    const mudou = separa(); if (atual === 0) { arruma(0); return vai(passo()); }
-    if (mudou) { atual = acerta(1); arruma(atual); if (!calmo.matches) rev.animate({ opacity: [.2, 1], translate: ['0 14px', '0 0'] }, { duration: 320, easing: 'cubic-bezier(.16, 1, .3, 1)' }); } else arruma(atual);
-  }
-  chaves.forEach((b) => b.addEventListener('click', () => { const t = b.dataset.tema, l = marcados(); marca(!t ? [] : l.includes(t) ? l.filter((x) => x !== t) : [...l, t]); monta(); }));
-  tempo.addEventListener('input', () => { if (atual) monta(); else if (!voando) { separa(); arruma(0); } }); tempo.addEventListener('change', monta);
+  chaves.forEach((b) => b.addEventListener('click', () => { const t = b.dataset.tema, l = marcados(); marca(!t ? [] : l.includes(t) ? l.filter((x) => x !== t) : [...l, t]); risca(); guarda(); }));
+  tempo.addEventListener('input', risca); tempo.addEventListener('change', guarda);
   $('.escolha').addEventListener('submit', (e) => e.preventDefault());
+  // O item leva à página do texto; se ela já está à vista, abre o texto
+  itens.forEach((li) => $('a', li).addEventListener('click', (e) => { const i = pags.findIndex((g) => g.dataset.texto === li.dataset.ir); if (e.ctrlKey || e.metaKey || e.shiftKey || visiveis(atual).includes(i)) return; e.preventDefault(); e.stopPropagation(); vai(i); }));
 
   const abre = consulta(), t = abre.get('texto'), temaUrl = (abre.get('tema') ?? '').split(',').filter((x) => chaves.some((b) => x && b.dataset.tema === x));
-  if (!t) { marca(temaUrl); if (+abre.get('min')) tempo.value = +abre.get('min'); } separa();
+  if (!t) { marca(temaUrl); if (+abre.get('min')) tempo.value = +abre.get('min'); } risca();
   const i = t ? pags.findIndex((g) => g.dataset.texto === t) : Math.trunc(+abre.get('p')) || 0;
   banca.classList.add('dobrada', 'chegou'); atual = acerta(i); arruma(atual);
   $$('[data-vira]').forEach((b) => b.addEventListener('click', () => vai(atual + b.dataset.vira * passo())));
-  todas.forEach((g) => $('.canto', g).addEventListener('click', () => vai(atual + (estreita.matches ? 1 : pags.indexOf(g) % 2 ? -2 : 2))));
+  pags.forEach((g) => $('.canto', g).addEventListener('click', () => vai(atual + (estreita.matches ? 1 : pags.indexOf(g) % 2 ? -2 : 2))));
   estreita.addEventListener('change', () => { if (rev.isConnected) { const v = Math.min(atual, n - 1); atual = acerta(v); arruma(atual); } });
   const tecla = (e) => { if (!rev.isConnected) return removeEventListener('keydown', tecla); if (e.target.matches?.('input') || e.altKey || e.metaKey || e.ctrlKey) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); vai(atual + d * passo()); } };
   addEventListener('keydown', tecla);
 
   /* Arrastar vira a folha junto com o dedo; o clique que sobra do arrasto não abre o texto */
   let arrastou = false;
-  rev.addEventListener('pointerdown', (e) => { arrastou = false; if (!voando && !e.button) puxa = { x: e.clientX, y: e.clientY, t: e.timeStamp }; });
+  rev.addEventListener('pointerdown', (e) => { arrastou = false; if (!voando && !e.button && !e.target.closest('.escolha')) puxa = { x: e.clientX, y: e.clientY, t: e.timeStamp }; });
   rev.addEventListener('pointermove', (e) => {
     if (!puxa) return; const dx = e.clientX - puxa.x;
     if (!puxa.f) {

@@ -275,12 +275,18 @@ export const cargos = [
   { frente: 'prod', tempo: '2022 a 2023', casa: 'Vivo e Portal Terra', papel: 'Senior Product Manager',
     resultado: 'Terra Byte, criado do zero, chegou a 8 milhões de pageviews mensais.',
     detalhes: ['Gestão das verticais Terra Byte e Terra Game On, da operação à estratégia de produto.', 'Terra Game On foi de 0 a 1 milhão de pageviews em três meses.', 'Campanhas com marcas em BGS, CES e Black Friday.', 'Videocasts, webstories e produtos para redes sociais.'] },
+  { frente: 'pesq', estudo: true, tempo: 'desde 2024', casa: 'ESPM', papel: 'Doutorado em Comunicação e Consumo',
+    resultado: 'Tese sobre a representação latino-americana nos videogames.',
+    detalhes: ['Pesquisa sobre o imaginário da América Latina na indústria de games e práticas de consumo cultural.', 'Conclusão prevista para 2028.'] },
   { frente: 'pesq', tempo: '2023 a 2024', casa: 'FAPCOM', papel: 'Professor de Jornalismo Digital',
     resultado: 'Sete disciplinas e cerca de 200 alunos.',
     detalhes: ['Jornalismo de Dados, Jornalismo Cultural, Redação para TV e Áudio, Teorias do Jornalismo, Técnicas de Reportagem e Jornalismo Comunitário.', 'Metodologias ativas e aprendizagem por projetos.', 'Orientação de Iniciação Científica e participação em dez bancas de TCC.'] },
   { frente: 'pesq', tempo: '2019 a 2021', casa: 'FMU FIAM-FAAM', papel: 'Professor de Jornalismo Digital',
     resultado: 'Vice-coordenação interina do curso de Jornalismo.',
     detalhes: ['Política e Economia, Comunicação Multiplataforma, Jornalismo de Dados e Cultura da Convergência.', 'Aulas em Jornalismo, Publicidade, Rádio e TV e Relações Públicas.', 'Coordenação da agência interna de estágios.', 'Orientação de dezenas de TCCs.'] },
+  { frente: 'pesq', estudo: true, tempo: '2014 a 2016', casa: 'Cásper Líbero', papel: 'Mestrado em Comunicação',
+    resultado: 'Dissertação sobre e-sports, com nota final 10.',
+    detalhes: ['“E-Sports: um estudo de caso sobre como a relação entre esporte e videogame se dá na sociedade capitalista contemporânea”.', 'Indicada para representar a Faculdade Cásper Líbero no Prêmio Compós.', 'Orientação de Simonetta Persichetti.'] },
   { frente: 'cont', tempo: '2021 a 2022', casa: 'CNN Brasil', papel: 'Executive Editor',
     resultado: 'Liderança da equipe de Saúde, Tecnologia e Ciência na cobertura de covid-19 e vacinas.',
     detalhes: ['Editorias campeãs de audiência durante a pandemia.', 'Gestão de equipe e de rede de freelancers.', 'Edição-geral em plantões de breaking news.', 'Gestão interina de podcasts e integração entre digital e TV.'] },
@@ -309,4 +315,4 @@ export const cargos = [
     resultado: 'Notícias e reportagens de tecnologia, além de roteiros para o programa de TV.',
     detalhes: ['Hard news de tecnologia e ciência.', 'Reportagens especiais.', 'Sugestão de pautas para o programa de TV.'] },
 ];
-export const formacao = "<li><b>Doutorado em Comunicação e Consumo</b><span>ESPM, pesquisa sobre videogames e imaginários da América Latina</span><time>desde 2024</time></li>\n        <li><b>Mestrado em Comunicação</b><span>Cásper Líbero</span><time>2014 a 2016</time></li>\n        <li><b>Graduação em Jornalismo</b><span>Cásper Líbero</span><time>2013</time></li>";
+export const formacao = '<li><b>Graduação em Jornalismo</b><span>Cásper Líbero, com nota 10 no trabalho de conclusão</span><time>2010 a 2013</time></li>';

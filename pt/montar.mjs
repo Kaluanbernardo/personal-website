@@ -46,7 +46,7 @@ const porFrente = [['', 'Tudo'], ...Object.entries(FRENTES).map(([k, [n, g]]) =>
 const cargosDe = { // três cargos por frente, tirados do currículo; o último campo é o endereço do item lá
   prod: [['desde 2024', 'Product Manager', 'SENAI São Paulo', 'senai-sao-paulo'], ['2023 a 2024', 'Data Product Manager', 'Cortex', 'cortex'], ['2022 a 2023', 'Senior Product Manager', 'Vivo e Portal Terra', 'vivo-e-portal-terra']],
   cont: [['2021 a 2022', 'Executive Editor', 'CNN Brasil', 'cnn-brasil'], ['2020 a 2021', 'Editor-in-Chief', 'Gizmodo Brasil', 'gizmodo-brasil'], ['2018 a 2020', 'Repórter especial', 'UOL', 'uol']],
-  pesq: [['desde 2024', 'Doutorado em Comunicação e Consumo', 'ESPM', 'doutorado-em-comunicacao-e-consumo'], ['2023 a 2024', 'Professor de Jornalismo Digital', 'FAPCOM', 'fapcom'], ['2019 a 2021', 'Professor de Jornalismo Digital', 'FMU FIAM-FAAM', 'fmu-fiamfaam']],
+  pesq: [['desde 2024', 'Doutorado em Comunicação e Consumo', 'ESPM', 'espm'], ['2023 a 2024', 'Professor de Jornalismo Digital', 'FAPCOM', 'fapcom'], ['2019 a 2021', 'Professor de Jornalismo Digital', 'FMU FIAM-FAAM', 'fmu-fiamfaam']],
 };
 const CASAS = { prod: 'SENAI-SP, Cortex e Terra', cont: 'CNN Brasil, Gizmodo e UOL', pesq: 'ESPM, FAPCOM e FMU' };
 const sobreFrente = {
@@ -69,10 +69,10 @@ const destaque = {
 /* Currículo em crachás: um varal por frente. Cada item tem endereço, para a home apontar direto */
 const ids = new Set();
 const endereco = (nome) => { const id = nome.normalize('NFD').replace(/[^\w ]/g, '').toLowerCase().replace(/ /g, '-'); ids.add(id); return id; };
-if (cargos.length !== 14) throw new Error(`currículo com ${cargos.length} cargos`);
+if (cargos.filter((c) => !c.estudo).length !== 14) throw new Error('a página diz catorze cargos');
 const aba = (t) => `<span class="aba" aria-hidden="true">${t}<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 2v5h-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></span>`;
-const credencial = (c) => { const [, g, cor] = FRENTES[c.frente]; return `<li id="${endereco(c.casa)}" style="${tinta(cor)}"><article class="credencial"><span class="fitilho" aria-hidden="true"></span><time>${c.tempo}</time><div class="lados"><div class="lado frente-c">${glifo(g)}<h3>${c.casa}</h3><p class="papel">${c.papel}</p><p>${c.resultado}</p>${aba('Ver detalhes')}</div><div class="lado verso-c"><h4>${c.casa}</h4><ul>${c.detalhes.map((d) => `<li>${d}</li>`).join('')}</ul>${aba('Voltar à frente')}</div></div><button type="button" class="virar" aria-expanded="false" aria-label="Detalhes: ${c.casa}" hidden></button></article></li>`; };
-const varal = (k) => `<section class="area-varal" data-frente="${k}"><h2>${glifo(FRENTES[k][1])}${FRENTES[k][0]}</h2><ol class="varal">${cargos.filter((c) => c.frente === k).map(credencial).join('')}</ol></section>`;
+const credencial = (c) => { const [, g, cor] = FRENTES[c.frente]; return `<li id="${endereco(c.casa)}" style="${tinta(cor)}"><article class="credencial"><span class="fitilho" aria-hidden="true"></span><time>${c.tempo}</time><div class="lados"><div class="lado frente-c">${glifo(g)}<h3>${c.casa}</h3><p class="papel">${c.papel}</p><p>${c.resultado}</p>${aba('Virar e ver detalhes')}</div><div class="lado verso-c"><h4>${c.casa}</h4><ul>${c.detalhes.map((d) => `<li>${d}</li>`).join('')}</ul>${aba('Voltar à frente')}</div></div><button type="button" class="virar" aria-expanded="false" aria-label="Detalhes: ${c.casa}" hidden></button></article></li>`; };
+const varal = (k) => `<section class="area-varal" data-frente="${k}"><h2>${glifo(FRENTES[k][1])}${k === 'pesq' ? 'Pesquisa e docência' : FRENTES[k][0]}</h2><ol class="varal">${cargos.filter((c) => c.frente === k).map(credencial).join('')}</ol></section>`;
 const estudos = formacao.trim().replace(/<li><b>(.*?)<\/b>/g, (_, b) => `<li id="${endereco(b)}"><b>${b}</b>`);
 const varais = ['prod', 'pesq', 'cont'].map(varal).join('');
 for (const [, , , id] of Object.values(cargosDe).flat()) if (!ids.has(id)) throw new Error(`cargo fora do currículo: ${id}`);
@@ -127,43 +127,36 @@ const projeto = (c, i) => {
 
 /* ---------- Currículo e publicações ---------- */
 const duas = (qual) => `<nav class="duas" aria-label="Currículo">${[['curriculo', 'Trajetória'], ['publicacoes', 'Publicações']].map(([r, n]) => `<a href="${r}.html" ${r === qual ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
-const curriculo = `${cabeca('curriculo', 'Currículo', 'Catorze cargos desde 2012, entre produto, redações e sala de aula.', `<div class="acoes">${duas('curriculo')}<a class="botao" href="${PDF}">Baixar PDF</a><a class="botao claro" href="${LINKEDIN}">Abrir LinkedIn</a></div>`)}
-<section class="corpo percurso"><p class="vira-tudo" hidden><span>Os crachás viram: a frente traz o principal, o verso traz os detalhes.</span><button type="button" class="botao" aria-pressed="false">Virar todos</button></p>
+const curriculo = `${cabeca('curriculo', 'Currículo', 'Catorze cargos desde 2012, entre produto, redações e sala de aula, mais mestrado e doutorado.', `<div class="acoes">${duas('curriculo')}<a class="botao" href="${PDF}">Baixar PDF</a><a class="botao claro" href="${LINKEDIN}">Abrir LinkedIn</a></div>`)}
+<section class="corpo percurso"><div class="vira-tudo" hidden><p><b>Vire os crachás</b>Toque ou clique em qualquer um: os detalhes estão no verso.</p><button type="button" class="botao" aria-pressed="false">Virar todos</button></div>
 <div class="varais">${varais}</div>
-<h2>Formação</h2><ul class="formacao">${estudos}</ul></section>`;
+<h2>Graduação</h2><ul class="formacao">${estudos}</ul></section>`;
 const anos = [...new Set(pubs.map((p) => p.ano))];
 const publicacoes = `${cabeca('publicacoes', 'Publicações', 'Artigos, capítulos, reportagens e palestras. Títulos, veículos e eventos são fictícios.', duas('publicacoes'))}
 <section class="corpo anos">${anos.map((a) => `<section><h2>${a}</h2><ul>${pubs.filter((p) => p.ano === a).map((p) => `<li><b>${p.titulo}</b><span>${p.onde}</span><span class="tag">${p.tipo}</span></li>`).join('')}</ul></section>`).join('')}</section>`;
 
 /* ---------- Blog: uma revista de 16 páginas. A ordem abaixo é a ordem de leitura; o CSS e o revista.js dobram ---------- */
-const FANZINE = { // cor da página, recorte, cor da página ao lado e, em três textos, algo para fazer
-  'texto-tres-modos': ['sol', 'lapis', 'papel', 'modos'], 'texto-avaliar-ia': ['menta', 'aviao', 'cobalto', 'teste'], 'texto-pesquisa-no-produto': ['tomate', 'cadeira', 'papel'],
-  'texto-ias-com-memoria': ['lima', 'fossil', 'papel', 'riscar'], 'texto-economia-da-atencao': ['cobalto', 'megafone', 'sol'], 'texto-metodologias-de-descoberta': ['rosa', 'livro', 'lima'],
+const FANZINE = { // cor da página e recorte de cada texto
+  'texto-tres-modos': ['sol', 'lapis'], 'texto-avaliar-ia': ['menta', 'aviao'], 'texto-pesquisa-no-produto': ['tomate', 'cadeira'],
+  'texto-ias-com-memoria': ['lima', 'fossil'], 'texto-economia-da-atencao': ['cobalto', 'megafone'], 'texto-metodologias-de-descoberta': ['rosa', 'livro'],
 };
+const seta = '<svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
 const recorte = (n, extra = '') => { const [w, h] = { lapis: [340, 760], aviao: [760, 425], cadeira: [584, 684], fossil: [745, 628], megafone: [743, 667], livro: [594, 665] }[n]; return `<img class="recorte ${n}" src="fotos/recorte-${n}.webp" alt="" width="${w}" height="${h}" draggable="false" ${extra}>`; };
 const tiras = (t) => { // o título em tiras de papel, de duas a três palavras
   const l = ['']; for (const w of t.split(' ')) { const u = l.at(-1); if (u && (u + w).length > 13) l.push(w); else l[l.length - 1] = u ? `${u} ${w}` : w; }
   return l.map((x) => `<span class="tira">${x}</span>`).join(' ');
 };
-const curta = (d) => d.replace(/ de (...).*/, ' $1');
-const jogo = {
-  modos: `<div class="jogo modos"><p class="fita-lida" role="status" data-modos='${JSON.stringify(['Quem lê precisa decidir alguma coisa ao terminar.', 'O prazo obriga a escolher o que fica de fora.', 'Por que este recorte, com que método?']).replace(/'/g, '&#39;')}'>Quem lê precisa decidir alguma coisa ao terminar.</p><div role="group" aria-label="Trocar o modo de escrever">${['Produto', 'Imprensa', 'Academia'].map((n, i) => `<button type="button" aria-pressed="${!i}">${n}</button>`).join('')}</div></div>`,
-  teste: `<fieldset class="jogo teste"><legend>Só voa depois de passar pelos casos difíceis</legend>${['documento mal digitalizado', 'pergunta ambígua', 'cliente que escreve sem pontuação'].map((n) => `<label><input type="checkbox"><span>${n}</span></label>`).join('')}</fieldset>`,
-  riscar: (t) => `<div class="jogo riscar"><p>${t.corpo[1].split(' ').map((w) => `<button type="button" aria-pressed="false">${w}</button>`).join(' ')}</p><p class="dymo">O que vale esquecer? Toque para riscar</p></div>`,
-};
-const dupla = (t, i) => { const [cor, img, lado, acao] = FANZINE[t.id], j = jogo[acao], cl = (c) => `style="${tinta(c)}"`; return [
-  `<section class="pagina arte ${img}-arte" ${cl(cor)} data-texto="${t.id}" data-nome="${t.data}" aria-label="Colagem do texto ${t.titulo}">${recorte(img, 'loading="lazy"')}${j ? (typeof j === 'function' ? j(t) : j) : ''}<span class="folio">${t.data}</span></section>`,
-  `<section class="pagina abre" ${cl(lado)} data-nome="${t.data}" aria-label="${t.titulo}"><p class="dymo">${t.tag}, ${t.min}</p><h2>${tiras(t.titulo)}</h2><p class="olho">${t.corpo[0]}</p><p class="trecho">${t.corpo[1]}</p><a class="botao" href="${t.id}.html">Ler o texto</a><span class="folio">${t.data}</span></section>`]; };
-const total = textos.reduce((s, t) => s + parseInt(t.min, 10), 0), menor = Math.min(...textos.map((t) => parseInt(t.min, 10)));
+/* A capa e, depois dela, uma página por texto. A página inteira leva ao texto; o canto dobrado vira a folha */
+const canto = `<button type="button" class="canto" tabindex="-1" aria-hidden="true">${seta}</button>`;
+const post = (t, k) => { const [cor, img] = FANZINE[t.id]; return `<article class="pagina post" style="${tinta(cor)}" data-texto="${t.id}" data-dia="${t.data}" data-tema="${t.tag}" data-min="${parseInt(t.min, 10)}" aria-label="${t.titulo}">${recorte(img, k > 1 ? 'loading="lazy"' : '')}<p class="dymo">${t.tag}, ${t.min}</p><time class="dymo">${t.data}</time><h2>${tiras(t.titulo)}</h2><p class="olho">${t.corpo[0]}</p><div class="pe"><a class="botao ler" href="${t.id}.html" draggable="false" aria-label="Ler o texto: ${t.titulo}">Ler o texto${seta}</a></div>${canto}</article>`; };
 const paginasBlog = [
-  `<section class="pagina frente-capa" ${`style="${tinta('cobalto')}"`} aria-label="Capa"><h1 aria-label="Blog">${[...'Blog'].map((l) => `<span aria-hidden="true">${l}</span>`).join('')}</h1>${recorte('livro')}${recorte('megafone')}${recorte('fossil')}${recorte('lapis')}<p class="chamada um">IA, produto,</p><p class="chamada dois">comunicação e</p><p class="chamada tres">videogames</p><p class="dymo">Abril de 2026. Textos de exemplo</p></section>`,
-  `<section class="pagina indice" ${`style="${tinta('papel')}"`} aria-label="Leia-me"><h2>Leia-me</h2><ol>${textos.map((t, i) => `<li data-min="${parseInt(t.min, 10)}"><a href="${t.id}.html" data-ir="${i * 2 + 3}"><b>${t.titulo}</b><span>${t.tag}, ${t.min}</span><i>${curta(t.data)}</i></a></li>`).join('')}</ol></section>`,
-  `<section class="pagina tempo" ${`style="${tinta('rosa')}"`} aria-label="Leitura"><div class="minutos"><label for="minutos">Tenho <output for="minutos">${total} min</output> para ler</label><input type="range" id="minutos" min="${menor}" max="${total}" value="${total}"><p role="status">Dá para ler a edição inteira.</p></div>${recorte('cadeira', 'loading="lazy"')}</section>`,
-  ...textos.flatMap(dupla),
-  `<section class="pagina contracapa" ${`style="${tinta('tomate')}"`} aria-label="Contracapa"><h2>${tiras('Ensaios mensais no Substack')}</h2><a class="botao" href="${SUBSTACK}">Assinar os ensaios</a>${recorte('aviao', 'loading="lazy"')}<a class="botao claro" href="publicacoes.html">Ver publicações</a></section>`,
+  `<section class="pagina frente-capa" style="${tinta('cobalto')}" aria-label="Capa"><h1 aria-label="Blog">${[...'Blog'].map((l) => `<span aria-hidden="true">${l}</span>`).join('')}</h1>${recorte('livro')}${recorte('megafone')}${recorte('fossil')}${recorte('lapis')}<p class="chamada um">IA, produto,</p><p class="chamada dois">comunicação e</p><p class="chamada tres">videogames</p><button type="button" class="abrir" data-vira="1">Abrir a revista${seta}</button>${canto}</section>`,
+  ...textos.map(post),
 ];
-const blog = `<section class="banca" aria-label="Revista do blog" aria-roledescription="revista"><div class="revista">${paginasBlog.join('')}</div>
-<div class="folhear"><button type="button" class="botao" data-vira="-1">Anterior</button><p role="status">Capa</p><button type="button" class="botao" data-vira="1">Próxima</button></div></section>`;
+const total = textos.reduce((s, t) => s + parseInt(t.min, 10), 0), menor = Math.min(...textos.map((t) => parseInt(t.min, 10))), temas = [...new Set(textos.map((t) => t.tag))].sort();
+const escolha = `<form class="escolha" aria-label="Montar a revista"><div class="tenho"><label for="minutos">Tenho <output for="minutos">${total} min</output> para ler</label><input type="range" id="minutos" min="${menor}" max="${total}" value="${total}"></div><div class="temas" role="group" aria-label="Temas"><button type="button" data-tema="" aria-pressed="true">Todos</button>${temas.map((t) => `<button type="button" data-tema="${t}" aria-pressed="false">${t}</button>`).join('')}</div></form>`;
+const blog = `<section class="banca" aria-label="Revista do blog" aria-roledescription="revista">${escolha}<div class="revista">${paginasBlog.join('')}</div>
+<div class="folhear"><button type="button" class="botao" data-vira="-1">${seta}Anterior</button><p role="status"></p><button type="button" class="botao" data-vira="1">Próxima${seta}</button></div></section>`;
 const texto = (t, i) => { const p = textos[(i + 1) % textos.length]; return `<article class="artigo"><p class="tag">${t.tag}</p><h1>${t.titulo}</h1><p class="linha">${t.data}, ${t.min} de leitura. Texto de exemplo.</p>${t.corpo.map((x, k) => `<p${k === 0 ? ' class="olho"' : k === 1 ? ' class="capitular"' : ''}>${x}</p>`).join('')}<p class="acoes"><a class="botao" href="${p.id}.html">Próximo: ${p.titulo}</a><a class="botao claro" href="blog.html?texto=${t.id}">Voltar à revista</a></p></article>`; };
 
 /* ---------- Sobre e contato ---------- */
@@ -214,7 +207,7 @@ const cssUm = css.replace(/url\(fonts\/([\w.]+)\)/g, (_, f) => `url(${uri(`fonts
 const imgs = JSON.stringify(Object.fromEntries([...usadas].map((n) => [n, uri(`fotos/${n}.webp`, 'image/webp')])));
 const um = interno(casca(paginas[0], '%CSS%', `${modelos}<script>%3D%</script><script>%JS%</script>`, '<noscript>Esta versão de um arquivo só precisa de JavaScript.</noscript>'))
   .replace('%CSS%', () => `<style>${cssUm}</style>`).replace('%3D%', () => le(TV).replace(/<\/script/g, '<\\/script')).replace('%JS%', () => `const IMG = ${imgs};\n${js}\n${le('rotas.js')}`);
-if (aonde < 0) fs.writeFileSync(path.join(R, '..', 'kaluan-tech-v14-varal-de-crachas.html'), um);
+if (aonde < 0) fs.writeFileSync(path.join(R, '..', 'kaluan-tech-v15-revista-de-posts.html'), um);
 console.log(paginas.length, 'páginas;', Math.round(um.length / 1024), 'KB no arquivo único');
 
 /* Site publicado: node montar.mjs --publicar <pasta>. Cada página ganha o endereço que já existia no kaluan.tech */

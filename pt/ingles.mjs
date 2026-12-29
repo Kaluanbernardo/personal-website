@@ -21,6 +21,7 @@ export default {
   'Kaluan Bernardo: conheça a minha história': 'Kaluan Bernardo: read my story', 'Girar o seletor: próximo canal': 'Turn the dial: next channel', 'Pausar TV': 'Pause TV', 'Trocar de carreira': 'Switch careers', 'Fechar': 'Close',
   'Transito entre ': 'I move between ', ' e ': ' and ', ' desde 2012.': ' since 2012.',
   // portfólio
+  'Crachás anteriores': 'Previous badges', 'Próximos crachás': 'Next badges',
   'Projeto anterior': 'Previous project', 'Próximo projeto': 'Next project', 'Projetos de inteligência artificial com demonstração para usar. Todos são exemplos fictícios.': 'Artificial intelligence projects with demos you can use. All of them are fictional examples.',
   'Filtrar projetos por frente': 'Filter projects by field', 'Palavras-chave:': 'Keywords:', 'Experimente': 'Try it',
   'Projeto fictício. A demonstração segue regras simples e usa dados inventados, sem modelo de IA por trás.': 'Fictional project. The demo follows simple rules and uses made-up data, with no AI model behind it.',

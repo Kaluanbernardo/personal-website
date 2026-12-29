@@ -38,14 +38,55 @@ function curriculo() {
   setTimeout(() => { li.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'center' }); const b = $('.virar', li); if (b) vira(b, true); li.classList.add('achado'); });
 }
 
-/* Portfólio: baralho que vai e volta. A carta de cima sai pela esquerda; a anterior entra por lá.
+/* Currículo: cada varal corre para o lado. O dedo usa a rolagem do navegador; botões, setas do teclado e
+   arrasto do mouse levam ao mesmo lugar. O passo é o tanto de crachás inteiros à vista: um no celular, três no desktop */
+function varais() {
+  $$('.area-varal').forEach((area) => {
+    const corda = $('.varal', area), itens = [...corda.children], painel = $('.correr', area), conta = $('p', painel), botoes = $$('button', painel);
+    let de = 0, ate = 0, indo = null, relogio, puxa = null, arrastou = false;
+    const lugar = (i) => itens[i].offsetLeft - itens[0].offsetLeft, fundo = () => corda.scrollWidth - corda.clientWidth;
+    const mede = () => {
+      const x = corda.scrollLeft, larg = corda.clientWidth; if (!larg) return;
+      const vistos = itens.map((_, i) => i).filter((i) => itens[i].offsetLeft >= x - 4 && itens[i].offsetLeft + itens[i].offsetWidth <= x + larg + 4);
+      painel.hidden = fundo() < 4;
+      botoes.forEach((b) => b.setAttribute('aria-disabled', b.dataset.corre < 0 ? x < 4 : x > fundo() - 4));
+      if (!vistos.length || (conta.firstChild && vistos[0] === de && vistos.at(-1) === ate)) return;
+      de = vistos[0]; ate = vistos.at(-1);
+      conta.innerHTML = `<span aria-hidden="true">${de === ate ? '' : `${de + 1}–`}${ate + 1}/${itens.length}</span><span class="so-voz">${FALA.crachas(de + 1, ate + 1, itens.length)}</span>`;
+    };
+    const parou = () => { indo = null; if (!puxa) corda.classList.remove('arrasta'); mede(); };
+    const espera = () => { clearTimeout(relogio); relogio = setTimeout(parou, 160); };
+    const vai = (i) => { indo = Math.max(0, Math.min(itens.length - 1, i)); corda.scrollTo({ left: Math.min(lugar(indo), fundo()), behavior: calmo.matches ? 'instant' : 'smooth' }); espera(); };
+    const corre = (lado) => { if (lado < 0 ? corda.scrollLeft > 3 : corda.scrollLeft < fundo() - 3) vai((indo ?? de) + lado * (ate - de + 1)); };
+    corda.addEventListener('scroll', () => { mede(); espera(); }, { passive: true });
+    new ResizeObserver(mede).observe(corda);
+    botoes.forEach((b) => b.addEventListener('click', () => corre(+b.dataset.corre)));
+    area.addEventListener('keydown', (e) => { const lado = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!lado || painel.hidden || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); corre(lado); });
+    corda.addEventListener('pointerdown', (e) => { arrastou = false; if (e.pointerType === 'mouse' && !e.button && !painel.hidden) puxa = { x: e.clientX, de: corda.scrollLeft }; });
+    corda.addEventListener('pointermove', (e) => {
+      if (!puxa) return; const dx = e.clientX - puxa.x; if (!arrastou && Math.abs(dx) < 8) return;
+      if (!arrastou) { arrastou = true; corda.setPointerCapture(e.pointerId); corda.classList.add('arrasta'); }
+      corda.scrollLeft = puxa.de - dx;
+    });
+    const solta = (e) => {
+      if (!puxa) return; const dx = e.clientX - puxa.x; puxa = null; if (!arrastou) return;
+      const x = corda.scrollLeft, passo = itens[0].offsetWidth; vai(dx < 0 ? Math.ceil(x / passo - .2) : Math.floor(x / passo + .2));
+    };
+    corda.addEventListener('pointerup', solta); corda.addEventListener('pointercancel', solta);
+    corda.addEventListener('dragstart', (e) => e.preventDefault());
+    corda.addEventListener('click', (e) => { if (arrastou && e.detail) { e.preventDefault(); e.stopPropagation(); } arrastou = false; }, true);
+    mede();
+  });
+}
+
+/* Portfólio: baralho que vai e volta. A carta de cima sai pela direita, para onde a seta aponta; a anterior entra por lá.
    Botões, setas do teclado e arrasto fazem o mesmo movimento, e k diz onde a carta está: 0 em cima do baralho, 1 fora dele */
 function baralho() {
   const mesa = $('.mesa'); if (!mesa) return;
   const cartas = $$('.carta', mesa), conta = $('.passar p', mesa); let ordem = [...cartas], puxa = null, arrastou = false, voando = false;
   const arruma = () => ordem.forEach((c, p) => { c.style.setProperty('--p', p); c.toggleAttribute('data-topo', !p); c.tabIndex = p ? -1 : 0; c.toggleAttribute('inert', !!p); });
   const diz = () => { const n = cartas.indexOf(ordem[0]) + 1; conta.innerHTML = `<span aria-hidden="true">${n}/${cartas.length}</span><span class="so-voz"></span>`; $('.so-voz', conta).textContent = FALA.projeto(n, cartas.length, $('.etiqueta', ordem[0]).textContent); };
-  const lugar = (k, volta) => ({ translate: `${-k * 125}% ${-k * 6}%`, rotate: `${3 - k * 21}deg`, opacity: volta ? Math.min(1, (1 - k) * 5) : 1 });
+  const lugar = (k, volta) => ({ translate: `${k * 125}% ${-k * 6}%`, rotate: `${3 + k * 21}deg`, opacity: volta ? Math.min(1, (1 - k) * 5) : 1 });
   const limpa = (c) => { c.classList.remove('solta'); c.style.translate = c.style.rotate = c.style.opacity = ''; };
   const daVez = (lado) => ordem.at(lado > 0 ? 0 : -1);
   /* Leva a carta até o fim (ou de volta, se o arrasto foi curto) e só então refaz a ordem */
@@ -71,8 +112,8 @@ function baralho() {
       puxa.dx = e.clientX - puxa.x;
       if (!arrastou && Math.abs(puxa.dx) < 8) return;
       if (!arrastou) { arrastou = true; c.setPointerCapture(e.pointerId); }
-      const lado = puxa.dx < 0 ? 1 : -1, larg = c.offsetWidth * 1.25, a = daVez(lado); if (puxa.lado && puxa.lado !== lado) limpa(daVez(puxa.lado));
-      puxa.lado = lado; puxa.k = Math.min(1, Math.max(0, lado > 0 ? -puxa.dx / larg : 1 - puxa.dx / larg)); a.classList.add('solta'); Object.assign(a.style, lugar(puxa.k, lado < 0));
+      const lado = puxa.dx > 0 ? 1 : -1, larg = c.offsetWidth * 1.25, a = daVez(lado); if (puxa.lado && puxa.lado !== lado) limpa(daVez(puxa.lado));
+      puxa.lado = lado; puxa.k = Math.min(1, Math.max(0, lado > 0 ? puxa.dx / larg : 1 + puxa.dx / larg)); a.classList.add('solta'); Object.assign(a.style, lugar(puxa.k, lado < 0));
     });
     const solta = (e) => {
       if (!puxa) return;
@@ -118,4 +159,4 @@ function progresso() {
   removeEventListener('scroll', progresso.mede); progresso.mede = mede; addEventListener('scroll', mede, { passive: true }); mede();
 }
 
-function iniciar() { filtros(); revista(); curriculo(); televisao(); carreiras(); baralho(); projeto(); progresso(); }
+function iniciar() { filtros(); revista(); varais(); curriculo(); televisao(); carreiras(); baralho(); projeto(); progresso(); }

@@ -81,7 +81,8 @@ const endereco = (nome) => { const id = nome.normalize('NFD').replace(/[^\w ]/g,
 if (cargos.filter((c) => !c.estudo).length !== 14) throw new Error('a página diz catorze cargos');
 const aba = (t) => `<span class="aba" aria-hidden="true">${t}<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 2v5h-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></span>`;
 const credencial = (c) => { const [, g, cor] = FRENTES[c.frente]; return `<li id="${endereco(c.id ?? c.casa)}" style="${tinta(cor)}"><article class="credencial"><span class="fitilho" aria-hidden="true"></span><time>${c.tempo}</time><div class="lados"><div class="lado frente-c">${glifo(g)}<h3>${c.casa}</h3><p class="papel">${c.papel}</p><p>${c.resultado}</p>${aba(L('Virar e ver detalhes'))}</div><div class="lado verso-c"><h4>${c.casa}</h4><ul>${c.detalhes.map((d) => `<li>${d}</li>`).join('')}</ul>${aba(L('Voltar à frente'))}</div></div><button type="button" class="virar" aria-expanded="false" aria-label="${L('Detalhes')}: ${c.casa}" hidden></button></article></li>`; };
-const varal = (k) => `<section class="area-varal" data-frente="${k}"><h2>${glifo(FRENTES[k][1])}${k === 'pesq' ? L('Pesquisa e docência') : FRENTES[k][0]}</h2><ol class="varal">${cargos.filter((c) => c.frente === k).map(credencial).join('')}</ol></section>`;
+const seta = '<svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
+const varal = (k) => `<section class="area-varal" data-frente="${k}"><h2>${glifo(FRENTES[k][1])}${k === 'pesq' ? L('Pesquisa e docência') : FRENTES[k][0]}</h2><div class="correr" hidden><button type="button" class="botao" data-corre="-1" aria-label="${L('Crachás anteriores')}">${seta}</button><p role="status"></p><button type="button" class="botao" data-corre="1" aria-label="${L('Próximos crachás')}">${seta}</button></div><ol class="varal">${cargos.filter((c) => c.frente === k).map(credencial).join('')}</ol></section>`;
 const estudos = formacao.trim().replace(/<li><b>(.*?)<\/b>/g, (_, b) => `<li id="${endereco(b)}"><b>${b}</b>`);
 const varais = ['prod', 'pesq', 'cont'].map(varal).join('');
 for (const [, , , id] of Object.values(cargosDe).flat()) if (!ids.has(id)) throw new Error(`cargo fora do currículo: ${id}`);
@@ -109,7 +110,6 @@ const frente = (k) => {
   </div>
 </article>`;
 };
-const seta = '<svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
 /* O Sobre fica na home, logo abaixo da TV; a faixa com o título já aparece na primeira tela */
 const cracha = `<div class="pendura"><div class="cordao" aria-hidden="true"></div><div class="cracha"><p class="acesso">${L('Acesso total, 2026')}</p><div class="cracha-meio"><img src="fotos/kaluan.webp" alt="${L('Retrato de Kaluan Bernardo')}" width="500" height="500"><div><p class="cracha-nome">Kaluan Bernardo</p><p>São Paulo</p><ul>${Object.values(FRENTES).map(([n, , c]) => `<li style="${tinta(c)}">${n}</li>`).join('')}</ul></div></div>
 <dl><div><dt>2012</dt><dd>${L('primeira redação')}</dd></div><div><dt>12+</dt><dd>${L('produtos digitais')}</dd></div><div><dt>1M+</dt><dd>${L('usuários')}</dd></div></dl><p class="cracha-pe"><span class="barras" aria-hidden="true"></span>KB-2012-2026</p></div></div>`;
